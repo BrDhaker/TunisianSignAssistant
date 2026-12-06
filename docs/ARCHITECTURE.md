@@ -1,0 +1,183 @@
+# Architecture
+
+The system is one **translation core** (Python) behind a small, versioned set of contracts. The PC simulation and
+the final Android app are two clients of the same core: the simulation feeds recorded videos, the phones feed live
+keypoints. Nothing in the core knows which client is talking to it.
+
+## Principles
+
+1. **Android is the destination.** Every core choice must have a clear path to the phone: keypoints instead of
+   video (D-015), small models, assets that can be cached offline.
+2. **Contracts before code.** Keypoint schema, lexicon format and message protocol are defined here and versioned.
+3. **Swappable implementations.** Each step has one interface; the zero-training matcher, a trained model, or an
+   on-device model all implement the same `Recognizer`.
+4. **Validated output only.** The core can only emit phrases and signs that exist, validated, in the lexicon.
+5. **Measured, not assumed.** Every component ships with an evaluation script and a report.
+
+## System view
+
+```
+                SIGNER CLIENT                         CORE (FastAPI)                        CLERK CLIENT
+  simulation: video file upload          ┌──────────────────────────────────┐     simulation: browser window
+  android:    CameraX + MediaPipe ──────►│ 1 Keypoint input (extract or     │     android:    Compose app
+              keypoint chunks            │   receive, normalize, schema v1) │
+                                         │ 2 Recognizer → top-k candidates  │
+          ◄── sign.candidates ───────────│ 3 Confirmation (signer picks)    │
+          ─── sign.confirm ─────────────►│ 4 Lexicon → validated Arabic text│── message.text ──────►
+                                         │                                  │
+                                         │ 5 Speech-to-text (Tunisian       │◄── reply.text / audio ─
+                                         │   Whisper) or typed text         │
+                                         │ 6 Reply matcher → pattern + slots│── reply.status ──────►
+                                         │ 7 Sign sequencer → sign tokens   │
+          ◄── reply.signs ───────────────│   + facial markers, or fallback  │
+  plays avatar motion or human clips     └──────────────────────────────────┘
+  from cached lexicon assets
+```
+
+## Core components and interfaces
+
+All interfaces live in `core/src/tsl_core/contracts/`. Shapes below are the intent; exact signatures are fixed in
+code during Phase 1 and kept in sync here.
+
+| Module | Interface | Input → output | First implementation | Later |
+| --- | --- | --- | --- | --- |
+| `keypoints` | `KeypointExtractor` | video / frames → `KeypointSequence` (schema v1) | MediaPipe (PC) | Same models on Android |
+| `recognition` | `Recognizer.predict` | `KeypointSequence` → ranked `Candidate[]` (phrase id, score) | DTW / nearest-neighbour matcher (D-005) | Small Transformer; TFLite / ONNX on device |
+| `speech` | `SpeechToText.transcribe` | 16 kHz mono audio → `Transcript` | whisper-small-tunisian-derja (int8) | On-device option |
+| `matching` | `ReplyMatcher.match` | text → `ReplyIntent(pattern_id, slots)` or `Unsupported` | LLM constrained to the validated pattern list | Local embedding classifier for offline use |
+| `sequencing` | `SignSequencer.build` | `ReplyIntent` → `SignSequence` (tokens, facial markers, coverage level) | Level 1 → 2 → 3 → text fallback (D-009) | — |
+| `rendering` | `ClipAssembler`, `AvatarComposer` | `SignSequence` → joined video / avatar animation | Human clips with crossfade; glTF motion clips blended | — |
+| `motion` | `MotionPipeline` | capture video → cleaned motion + quality score | SMPLer-X + MediaPipe face, automatic cleanup (D-011) | Glove capture for failing signs |
+| `lexicon` | `Lexicon` | ids → validated texts, glosses, assets | JSON catalog per case | — |
+| `evaluation` | runners | test split → report file | Per-module and end-to-end reports | — |
+| `server` | HTTP + WebSocket | protocol v1 | FastAPI | Same server for Android |
+
+## Contracts
+
+### Keypoint schema v1
+
+- Source: MediaPipe Holistic landmarks; the **same model versions** on PC and Android (recorded in metadata).
+- Points per frame, in this order = **131 points**, each `(x, y, z)` (same layout as the DJO LST
+  `train_ready_T48.npz`, D-018):
+
+  | Rows | Group | MediaPipe source indices |
+  | --- | --- | --- |
+  | 0–24 | Upper-body pose (25) | pose 0–24 |
+  | 25–45 | Left hand (21, signer's own) | hand 0–20 |
+  | 46–66 | Right hand (21, signer's own) | hand 0–20 |
+  | 67–106 | Mouth, outer and inner lips (40) | face mesh 61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185, 78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191 |
+  | 107–130 | Brows 10, eyes 8, face reference 6 (24) | face mesh 276, 283, 282, 295, 285, 46, 53, 52, 65, 55, 33, 133, 159, 145, 263, 362, 386, 374, 1, 4, 152, 10, 234, 454 |
+
+- Derived in code from the full raw landmarks (pose 33, face mesh 478, hands 2 × 21), which are always kept, so the
+  layout can be re-derived without new recordings.
+- Normalization: image coordinates are first scaled to pixels of the analysed frame (x by width, y by height, z by
+  width) so the aspect ratio is correct; then origin at the shoulder midpoint (pose 11 and 12), divided by the 2D
+  shoulder width; `z` kept but optional for models.
+- Missing detections: a boolean mask per point and frame, never zero-filled silently.
+- Storage: `.npz` with `points float32[T,131,3]`, `mask bool[T,131]`, `t float32[T]` (seconds) and a metadata JSON
+  (`schema_version`, `source`, `signer_id`, `fps`, `mediapipe_version`, `mediapipe_api`). Fixed-length resampling
+  (e.g. 48 frames) is a recognizer input step, not part of the stored schema.
+- Parity: the DJO LST landmarks come from the legacy Holistic solution API (0.10.21); Android uses MediaPipe Tasks.
+  A parity test on the same videos decides, before Phase 2 ends, whether the dataset must be re-extracted with Tasks.
+- Dataset adapters (KArSL, Isharah, Kaggle ISLR) convert their own keypoints into this schema; points a dataset
+  lacks stay masked.
+
+### Lexicon format v1
+
+One folder per case: `assets/lexicon/<case>/` holds the JSON catalog (text only, small, in git); media live in
+`data/lexicon/<case>/`. Shared entries (greetings, communication repair, numbers, dates) live once in
+`assets/lexicon/common/` and are referenced by id, never copied into a case. First case: `disability-card` (D-017).
+
+| Entry | Key fields |
+| --- | --- |
+| Phrase (signer request) | `id`, `text_msa`, `text_darija`, `gloss`, `language` (`lst` or `arsl-sa`), `references` (keypoint files), `status` |
+| Reply pattern (clerk) | `id`, `examples` (typical clerk sentences), `slots`, `gloss_template`, `facial_markers`, `level`, `status` |
+| Sign | `id`, `gloss`, `language`, `clip`, `motion`, `neutral_start_end`, `validated_by`, `status` |
+
+`status` is `draft`, `validated` or `rejected`; only `validated` entries can be emitted.
+
+### Message protocol v1 (WebSocket `/ws/session/{session_id}?role=signer|clerk`)
+
+| Direction | Type | Payload |
+| --- | --- | --- |
+| signer → core | `video.submit` (simulation) | video upload reference |
+| signer → core | `keypoints.chunk` (Android) | `seq`, frames in schema v1, `final` flag |
+| core → signer | `sign.candidates` | `[{phrase_id, text_msa, score}]`, `needs_confirmation` |
+| signer → core | `sign.confirm` | `phrase_id` (from candidates or pictograms) |
+| core → clerk | `message.text` | `phrase_id`, `text_msa`, `text_darija` |
+| clerk → core | `reply.text` / `reply.audio` | text, or 16 kHz mono audio |
+| core → clerk | `reply.status` | `transcript`, `pattern_id` or `unsupported` |
+| core → signer | `reply.signs` | `tokens[{gloss, sign_id, motion, clip}]`, `facial_markers`, `level`, `fallback_text` |
+| any | `error` | `code`, `message` |
+
+## From simulation to Android
+
+| Stage | Signer side | Clerk side | Core location |
+| --- | --- | --- | --- |
+| A. Simulation (Phases 1–5) | Browser window, recorded video upload | Browser window, typed text or recorded audio | PC |
+| B. Android, server core (Phase 6) | Phone extracts keypoints on device, streams chunks | Phone sends text or audio | Server (cloud VM or a PC on the office network) |
+| C. Android, offline-ready (Phase 7) | Recognizer on device (TFLite / ONNX Runtime Mobile), lexicon assets cached | Speech-to-text on server or on device | Server for speech and matching only |
+
+### Android app (Phase 6)
+
+- Kotlin, Jetpack Compose, MVVM, coroutines; Android only.
+- **Signer screen:** CameraX `ImageAnalysis` → MediaPipe Tasks landmarkers (same model versions as the core) →
+  normalization → `keypoints.chunk` over an OkHttp WebSocket. Phrase boundaries: a hold-to-sign button in v1,
+  automatic start/stop detection (hands leaving the rest position, motion energy) after Phase 5's streaming test.
+- **Reply display:** Media3 ExoPlayer playlist with crossfades for human clips; Filament / SceneView rendering the
+  glTF avatar and its motion clips. Arabic text always shown below.
+- **Clerk screen:** large Arabic text, text input, push-to-talk audio (16 kHz mono) sent to the core.
+- **Asset packs:** each case's validated clips and motion files downloaded once and cached for offline playback.
+- Also supports a single split-screen tablet at the counter.
+
+## Repository layout
+
+```
+TunisianSignAssistant/
+  CLAUDE.md  CHANGELOG.md  README.md
+  docs/                      project docs and one doc per phase
+  core/                      Python translation core
+    pyproject.toml
+    src/tsl_core/
+      config.py
+      contracts/             keypoint schema, lexicon format, protocol messages
+      keypoints/  recognition/  speech/  matching/  sequencing/
+      rendering/  motion/  lexicon/  evaluation/  server/
+    tests/
+  apps/web/                  simulation client: /signer, /clerk, /review pages
+  android/                   Android app (Phase 6)
+  assets/lexicon/<case>/     validated catalogs (text only)
+  scripts/                   dataset adapters and one-off tools
+  data/                      datasets, media, keypoints, reports (not in git)
+```
+
+## Technology
+
+| Area | Choice |
+| --- | --- |
+| Core language | Python 3.11 |
+| Keypoints | MediaPipe (Holistic / Tasks), same versions on PC and Android |
+| Recognition | NumPy DTW matcher → PyTorch small Transformer → ONNX / TFLite export |
+| Speech-to-text | whisper-small-tunisian-derja (faster-whisper, int8); TuniSpeech large model for comparison |
+| Reply matching | LLM constrained to the validated pattern list; embedding classifier fallback |
+| Avatar motion | SMPLer-X + MediaPipe face blendshapes, automatic cleanup, glTF export |
+| Avatar rendering | Three.js (simulation), Filament / SceneView (Android) |
+| Server | FastAPI + WebSocket, Docker for deployment |
+| Android | Kotlin, Compose, CameraX, MediaPipe Tasks, OkHttp, Media3 ExoPlayer |
+
+## Latency budget (target ≤ 3 s end to end, excluding the signer's confirmation)
+
+| Step | Budget |
+| --- | --- |
+| Keypoint extraction (on device) | real time |
+| Keypoint transfer | ≤ 200 ms |
+| Recognition | ≤ 100 ms |
+| Speech-to-text (short reply) | ≤ 1.5 s |
+| Reply matching | ≤ 1 s |
+| Sequencing + cached assets | ≤ 100 ms |
+
+## Privacy and security
+
+- Phones send keypoints, not video; audio is processed and not stored by default.
+- Sessions are short-lived; no personal data in logs.
+- Recordings and datasets stay local under `data/`, with consent records (see `DATA_PLAN.md`).
