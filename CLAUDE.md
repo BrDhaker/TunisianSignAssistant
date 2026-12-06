@@ -78,7 +78,8 @@ Start every session by reading this file, `CHANGELOG.md` (latest entries) and th
 ## Commands
 
 Run from `core/` in PowerShell. Python 3.11 is required (MediaPipe 0.10.21, used by the DJO LST landmarks, has no
-wheels for 3.13+).
+wheels for 3.13+). `.venv` holds MediaPipe 0.10.21 (legacy API); `.venv-tasks` holds MediaPipe 1.3.0 for the Tasks
+API, whose Holistic landmarker crashes in 0.10.21.
 
 | Task | Command |
 | --- | --- |
@@ -86,6 +87,8 @@ wheels for 3.13+).
 | Format | `.venv\Scripts\ruff format .` |
 | Lint | `.venv\Scripts\ruff check .` |
 | Full test suite | `.venv\Scripts\python -m pytest` |
+| Tasks environment (MediaPipe 1.3.0, once) | `py -3.11 -m venv .venv-tasks; .venv-tasks\Scripts\python -m pip install mediapipe==1.3.0; .venv-tasks\Scripts\python -m pip install --no-deps -e .` |
+| MediaPipe parity test | `.venv-tasks\Scripts\python -m tsl_core.evaluation.mediapipe_parity extract-tasks` then `.venv\Scripts\python -m tsl_core.evaluation.mediapipe_parity compare` |
 
 ## Domain rules
 

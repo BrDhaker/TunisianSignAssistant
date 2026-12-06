@@ -8,6 +8,10 @@ Entry types: `Added`, `Changed`, `Fixed`, `Removed`, `Docs`, `Decision`.
 ## Unreleased
 
 ### Added
+- 2026-12-06 — Keypoint schema v1 in code (`tsl_core.contracts.keypoint_schema`), Tasks Holistic extractor
+  (`tsl_core.keypoints.mediapipe_tasks`) and the MediaPipe parity evaluation (`tsl_core.evaluation.mediapipe_parity`)
+  with tests; second environment `core/.venv-tasks` (MediaPipe 1.3.0). Result: Tasks not compatible with the DJO LST
+  landmarks (pose median error 0.053 shoulder widths, left-hand detection agreement 84.1%).
 - 2026-12-06 — Git repository (`main`) and `core/` Python 3.11 project: `tsl_core` package with the paths module
   `config.py`, ruff and pytest configuration, first tests; environment commands in `CLAUDE.md`.
 

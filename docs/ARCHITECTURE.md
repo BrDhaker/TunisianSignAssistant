@@ -79,6 +79,8 @@ code during Phase 1 and kept in sync here.
   (e.g. 48 frames) is a recognizer input step, not part of the stored schema.
 - Parity: the DJO LST landmarks come from the legacy Holistic solution API (0.10.21); Android uses MediaPipe Tasks.
   A parity test on the same videos decides, before Phase 2 ends, whether the dataset must be re-extracted with Tasks.
+  Result 2026-12-06 (`core/src/tsl_core/evaluation/mediapipe_parity.py`, 24 windows, 2,212 frames): Tasks 1.3.0 is
+  **not compatible** with the dataset landmarks under the rule set before the run (see `ASSETS_ANALYSIS.md` section 5).
 - Dataset adapters (KArSL, Isharah, Kaggle ISLR) convert their own keypoints into this schema; points a dataset
   lacks stay masked.
 

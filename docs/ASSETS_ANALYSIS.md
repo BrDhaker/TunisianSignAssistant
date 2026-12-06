@@ -118,6 +118,29 @@ data/raw/djo-lst/                      (ignored by git)
   dataset used the legacy solution API, while Android uses Tasks; a parity check decides whether re-extraction is
   required.
 
+**Parity test, 2026-12-06** (report `data/reports/mediapipe_parity_2026-12-06.json`): 24 sign windows (every 15th
+segment), 2,212 frames, each after 30 warm-up frames; 2D error in shoulder widths in schema v1 space. Rule fixed before
+the run: median error ≤ 0.05 per group and hand detection agreement ≥ 90%.
+
+| Group | Legacy 0.10.21 rerun vs dataset (median / p95) | Tasks 1.3.0 vs dataset (median / p95) |
+| --- | --- | --- |
+| Pose | 0.018 / 0.065 | **0.053** / 0.191 |
+| Left hand | 0.018 / 0.082, agreement 91.5% | 0.048 / 0.178, agreement **84.1%** |
+| Right hand | 0.015 / 0.056, agreement 94.4% | 0.043 / 0.149, agreement **89.9%** |
+| Mouth | 0.012 / 0.030 | 0.037 / 0.087 |
+| Brows/eyes | 0.013 / 0.034 | 0.043 / 0.114 |
+
+- **Verdict: not compatible.** Tasks fails 3 of the 7 checks (bold), and every group's median error is 2.5–3.3 times
+  the noise floor of rerunning the legacy API.
+- The pose error is largest on elbows and wrists (pose 13–22: medians 0.07–0.10), the points that matter most for
+  signing. Shoulders agree (0.017).
+- The noise floor is not zero (hand agreement 91.5%) because the dataset tracked each video from frame 0, while the
+  rerun starts 30 frames before each window.
+- Consequence: matcher references from the dataset landmarks and Android queries from Tasks would not come from the
+  same extractor. The planned remedy is to re-extract the dataset from the 3 masters with Tasks.
+- MediaPipe 0.10.21's Tasks Holistic landmarker crashes on the 3rd frame (`packet is empty`), so Tasks runs on
+  MediaPipe 1.3.0 in a separate environment `core/.venv-tasks`; 1.3.0 no longer includes the legacy API.
+
 ## 6. How the assets map to the system
 
 | System part | What the assets give | Gap |

@@ -39,6 +39,8 @@ Python 3.11, git, MediaPipe, NumPy, faster-whisper / Transformers, ONNX Runtime,
 - [x] DJO LST dataset (project asset) analysed: inventory, v1/v2 comparison, duplicates, label reliability, mapping to the system → `../ASSETS_ANALYSIS.md`
 - [x] DJO LST dataset reorganized into `data/raw/djo-lst/` (23,396 files, checksums verified); 3.16 GB of duplicates and superseded v1 files sent to the Recycle Bin
 - [x] Keypoint schema v1 decided: the dataset's 131-point layout (D-018, `../ARCHITECTURE.md`)
+- [x] MediaPipe parity test (legacy 0.10.21 vs Tasks 1.3.0 on DJO LST): Tasks **not compatible** (pose median 0.053, hand agreement 84.1% / 89.9%; rule ≤ 0.05 and ≥ 90%) → `../ASSETS_ANALYSIS.md` section 5
+- [ ] Decide: re-extract the DJO LST landmarks with Tasks, and which MediaPipe version the core pins
 - [ ] Tunisian Sign Language Dataset (Mendeley, 25 MB): MediaPipe hand detection rate, which signs fit administrative phrases
 - [ ] Tunisian Whisper models: word error rate on recorded clerk-style Darija sentences (small int8 vs large-v2)
 - [ ] KArSL-502 ONNX model: runs or not, accuracy on a KArSL sample
@@ -73,3 +75,6 @@ To be written at the end of the phase.
 - 2026-12-06 — Keypoint schema v1 set to the 131-point layout (D-018); index lists and normalization in ARCHITECTURE.
 - 2026-12-06 — Git repository and `core/` environment set up (Python 3.11.9 installed via winget); `ruff format`,
   `ruff check` clean, `pytest` 2 passed.
+- 2026-12-06 — Keypoint schema v1 implemented (`tsl_core.contracts.keypoint_schema`); MediaPipe parity test run on 24
+  windows (2,212 frames): Tasks 1.3.0 not compatible with the legacy dataset landmarks; 0.10.21's Tasks Holistic
+  crashes, so Tasks runs in `core/.venv-tasks`. `ruff` clean, `pytest` 10 passed.
