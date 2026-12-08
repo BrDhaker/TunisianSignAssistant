@@ -40,7 +40,9 @@ reviewer's pseudonymous id goes in `validated_by` and the entry's `status` becom
    Also confirm that the dialogues make sense and that template replies (133 + place) are correct signing.
 3. **Record clips missing from the dataset:** 105 "fill in the form" (unblocks scenario 9), 012 "take a ticket",
    013 "it's your turn".
-4. **Record second takes of the citizen phrases above**, first by the dataset signer, then by new signers. This is
+4. **Check the repeated takes and segment boundaries** of the 27 entries with 2+ takes (e.g. 037, 151, 160): are both
+   takes the same sign, and does each segment hold only that sign? Phase 2's recognition numbers depend on it.
+5. **Record second takes of the citizen phrases above**, first by the dataset signer, then by new signers. This is
    the first step toward a recognition accuracy number.
 
 ## Ministry LST dataset and official texts: first steps (2026-12-07)

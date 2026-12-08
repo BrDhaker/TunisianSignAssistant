@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 
 from tsl_core.contracts.keypoint_schema import N_POINTS, KeypointSequence, SchemaKeypoints, SequenceMetadata
-from tsl_core.recognition.nearest_neighbour import FEATURE_ROWS, FRAMES, NearestNeighbour, distance, features
+from tsl_core.recognition.matcher import ARMS_AND_HANDS
+from tsl_core.recognition.nearest_neighbour import FRAMES, NearestNeighbour, distance, features
 
 
 def sequence(frames: int, offset: float, lose_left_hand: bool = False) -> KeypointSequence:
@@ -18,7 +19,7 @@ def sequence(frames: int, offset: float, lose_left_hand: bool = False) -> Keypoi
 
 def test_features_resample_arms_and_hands():
     feats = features(sequence(10, 0.0))
-    assert feats.shape == (FRAMES, len(FEATURE_ROWS), 2)
+    assert feats.shape == (FRAMES, len(ARMS_AND_HANDS), 2)
     assert feats[0, 0, 0] == 0.0 and feats[-1, 0, 0] == pytest.approx(1.0)
 
 

@@ -91,7 +91,7 @@ Run from `core/` in PowerShell, with Python 3.11 and one environment `.venv` (Me
 | Lint | `.venv\Scripts\ruff check .` |
 | Full test suite | `.venv\Scripts\python -m pytest` |
 | Re-extract a dataset's landmarks with Tasks | `.venv\Scripts\python -m tsl_core.keypoints.reextract djo-lst` (~32 min) or `ministere-lst` |
-| Dry run (leave-one-out nearest neighbour) | `.venv\Scripts\python -m tsl_core.evaluation.dry_run djo-lst` or `ministere-lst` (seconds) |
+| Leave-one-out recognition run | `.venv\Scripts\python -m tsl_core.evaluation.dry_run djo-lst` or `ministere-lst`, `--method dtw` (default, ~1 min on DJO) or `nn` |
 | Cut a dataset's segments into schema v1 files | `.venv\Scripts\python -m tsl_core.datasets.segments djo-lst` or `ministere-lst` (seconds; needs the re-extraction) |
 | Speech error rate on the DJO LST announcements | `.venv\Scripts\python -m tsl_core.evaluation.speech_djo_lst` (~2 min; needs a few GB of free memory) |
 

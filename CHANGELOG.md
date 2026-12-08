@@ -7,7 +7,20 @@ Entry types: `Added`, `Changed`, `Fixed`, `Removed`, `Docs`, `Decision`.
 
 ## Unreleased
 
-Nothing yet.
+### Added
+- 2026-12-08 — DTW matcher (`tsl_core.recognition.dtw`) with 6 tests; leave-one-out run takes `--method {nn,dtw}`.
+  DJO LST top-1 12.8%, top-3 19.2% (baseline 11.5%, 15.4%); Ministry LST top-1 64.3%, top-3 89.3%; 639 ms per DJO
+  query, over the 100 ms target.
+- 2026-12-08 — DTW matcher batched over all references and threaded: 49 ms per DJO query (was 639 ms), 14 ms on
+  Ministry (was 88 ms), same accuracy; equivalence test against the pairwise version.
+
+### Changed
+- 2026-12-08 — Shared reference ranking moved to `tsl_core.recognition.matcher` (`ReferenceMatcher`, `Ranked`,
+  `Recognizer`); report names carry the method (`dry_run_<method>_<dataset>_…`).
+
+### Docs
+- 2026-12-08 — Phase 2 log: DTW results and the finding that DJO LST repeated takes look unreliable; DATA_PLAN asks
+  the review to check repeated takes and segment boundaries.
 
 ## Phase 1 — Core foundation (2026-12-08)
 

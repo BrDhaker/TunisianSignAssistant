@@ -43,14 +43,14 @@ module is built and kept in sync here.
 
 Built so far: `contracts.keypoint_schema` (schema v1), `contracts.lexicon` and `contracts.protocol` (v1, D-023), `keypoints.extractor` (`KeypointExtractor`, `MediaPipeExtractor`,
 `build_sequence`), `keypoints.mediapipe_tasks` (`extract_holistic` for video, `extract_holistic_images` for stills),
-`keypoints.video` and `keypoints.image` (readers), `keypoints.reextract` (dataset re-extraction), `datasets` (DJO LST and Ministry LST adapters, segment cutting), `lexicon` (loader), `recognition.nearest_neighbour` (baseline), `evaluation.report`, `evaluation.dry_run`, `speech.whisper`
+`keypoints.video` and `keypoints.image` (readers), `keypoints.reextract` (dataset re-extraction), `datasets` (DJO LST and Ministry LST adapters, segment cutting), `lexicon` (loader), `recognition` (`matcher`, `nearest_neighbour`, `dtw`), `evaluation.report`, `evaluation.dry_run`, `speech.whisper`
 (`SpeechToText`, `WhisperSpeechToText`), `evaluation.text_metrics`, `evaluation.speech_djo_lst` and
 `evaluation.mendeley_tsl`.
 
 | Module | Interface | Input → output | First implementation | Later |
 | --- | --- | --- | --- | --- |
 | `keypoints` | `KeypointExtractor.extract` | video (+ source, signer id, crop, frame range) → `KeypointSequence` (schema v1) | MediaPipe (PC) | Same models on Android |
-| `recognition` | `Recognizer.predict(sequence, top)` | `KeypointSequence` → ranked `Ranked[]` (label, distance); the core turns them into protocol candidates | Phase 1 baseline: `NearestNeighbour` (32 frames, arms and hands, no time warping); Phase 2: DTW matcher (D-005) | Small Transformer; TFLite / ONNX on device |
+| `recognition` | `Recognizer.predict(sequence, top)` | `KeypointSequence` → ranked `Ranked[]` (label, distance); the core turns them into protocol candidates | `ReferenceMatcher` (shared ranking) with `NearestNeighbour` (Phase 1 baseline) and `DtwMatcher` (Phase 2: gaps interpolated, ≤ 40 frames, band 0.3, batched over all references, D-005) | Small Transformer; TFLite / ONNX on device |
 | `speech` | `SpeechToText.transcribe` | audio file (16 kHz mono) → `Transcript(text, seconds)` | whisper-small-tunisian-derja (faster-whisper, int8, CPU) | On-device option |
 | `matching` | `ReplyMatcher.match` | text → `ReplyIntent(pattern_id, slots)` or `Unsupported` | LLM constrained to the validated pattern list | Local embedding classifier for offline use |
 | `sequencing` | `SignSequencer.build` | `ReplyIntent` → `SignSequence` (tokens, facial markers, coverage level) | Level 1 → 2 → 3 → text fallback (D-009) | — |
