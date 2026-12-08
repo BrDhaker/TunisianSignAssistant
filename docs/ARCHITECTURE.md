@@ -43,20 +43,20 @@ module is built and kept in sync here.
 
 Built so far: `contracts.keypoint_schema` (schema v1), `contracts.lexicon` and `contracts.protocol` (v1, D-023), `keypoints.extractor` (`KeypointExtractor`, `MediaPipeExtractor`,
 `build_sequence`), `keypoints.mediapipe_tasks` (`extract_holistic` for video, `extract_holistic_images` for stills),
-`keypoints.video` and `keypoints.image` (readers), `keypoints.reextract` (dataset re-extraction), `datasets` (DJO LST and Ministry LST adapters, segment cutting), `lexicon` (loader), `recognition` (`matcher`, `nearest_neighbour`, `dtw`), `evaluation.report`, `evaluation.dry_run`, `speech.whisper`
+`keypoints.video` and `keypoints.image` (readers), `keypoints.reextract` (dataset re-extraction), `datasets` (DJO LST and Ministry LST adapters, segment cutting), `lexicon` (loader), `recognition` (`matcher`, `nearest_neighbour`, `dtw`, `references`), `evaluation.report`, `evaluation.leave_one_out`, `evaluation.dry_run`, `evaluation.case_run`, `speech.whisper`
 (`SpeechToText`, `WhisperSpeechToText`), `evaluation.text_metrics`, `evaluation.speech_djo_lst` and
 `evaluation.mendeley_tsl`.
 
 | Module | Interface | Input → output | First implementation | Later |
 | --- | --- | --- | --- | --- |
 | `keypoints` | `KeypointExtractor.extract` | video (+ source, signer id, crop, frame range) → `KeypointSequence` (schema v1) | MediaPipe (PC) | Same models on Android |
-| `recognition` | `Recognizer.predict(sequence, top)` | `KeypointSequence` → ranked `Ranked[]` (label, distance); the core turns them into protocol candidates | `ReferenceMatcher` (shared ranking) with `NearestNeighbour` (Phase 1 baseline) and `DtwMatcher` (Phase 2: gaps interpolated, ≤ 40 frames, band 0.3, batched over all references, D-005) | Small Transformer; TFLite / ONNX on device |
+| `recognition` | `Recognizer.predict(sequence, top)` | `KeypointSequence` → ranked `Ranked[]` (label, distance); the core turns them into protocol candidates | `ReferenceMatcher` (shared ranking) with `NearestNeighbour` (Phase 1 baseline) and `DtwMatcher` (Phase 2: gaps interpolated, ≤ 40 frames, band 0.3, batched over all references, D-005); references per case from the lexicon phrases (`references.load_references`) | Small Transformer; TFLite / ONNX on device |
 | `speech` | `SpeechToText.transcribe` | audio file (16 kHz mono) → `Transcript(text, seconds)` | whisper-small-tunisian-derja (faster-whisper, int8, CPU) | On-device option |
 | `matching` | `ReplyMatcher.match` | text → `ReplyIntent(pattern_id, slots)` or `Unsupported` | LLM constrained to the validated pattern list | Local embedding classifier for offline use |
 | `sequencing` | `SignSequencer.build` | `ReplyIntent` → `SignSequence` (tokens, facial markers, coverage level) | Level 1 → 2 → 3 → text fallback (D-009) | — |
 | `rendering` | `ClipAssembler`, `AvatarComposer` | `SignSequence` → joined video / avatar animation | Human clips with crossfade; glTF motion clips blended | — |
 | `motion` | `MotionPipeline` | capture video → cleaned motion + quality score | SMPLer-X + MediaPipe face, automatic cleanup (D-011) | Glove capture for failing signs |
-| `lexicon` | `Lexicon.load(cases)`; `phrases()`, `reply_patterns()`, `sign(id)` return validated entries only; `catalogs` keeps drafts for review | ids → validated texts, glosses, assets | JSON catalog per case (`assets/lexicon/<case>/catalog.json`) | — |
+| `lexicon` | `Lexicon.load(cases)`; `phrases()`, `phrase(id)`, `message_text(phrase_id)`, `reply_patterns()`, `sign(id)` return validated entries only; `catalogs` keeps drafts for review | ids → validated texts, glosses, assets | JSON catalog per case (`assets/lexicon/<case>/catalog.json`) | — |
 | `evaluation` | runners | test split → report file | Per-module and end-to-end reports | — |
 | `server` | HTTP + WebSocket | protocol v1 | FastAPI | Same server for Android |
 

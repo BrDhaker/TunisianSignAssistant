@@ -8,6 +8,10 @@ Entry types: `Added`, `Changed`, `Fixed`, `Removed`, `Docs`, `Decision`.
 ## Unreleased
 
 ### Added
+- 2026-12-08 — Reference set per case (`tsl_core.recognition.references`) and `python -m tsl_core.evaluation.case_run
+  <case>`; `Lexicon.phrase` and `Lexicon.message_text` (validated phrases only); leave-one-out loop shared in
+  `tsl_core.evaluation.leave_one_out`. disability-card: LST, 17 draft phrases, 20 recordings, one signer; DTW top-1
+  0/5, nearest neighbour 1/5 on the only 5 queries possible.
 - 2026-12-08 — DTW matcher (`tsl_core.recognition.dtw`) with 6 tests; leave-one-out run takes `--method {nn,dtw}`.
   DJO LST top-1 12.8%, top-3 19.2% (baseline 11.5%, 15.4%); Ministry LST top-1 64.3%, top-3 89.3%; 639 ms per DJO
   query, over the 100 ms target.

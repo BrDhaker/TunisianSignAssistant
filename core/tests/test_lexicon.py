@@ -85,3 +85,13 @@ def test_first_case_catalogs_load():
 
     assert [c.case for c in lx.catalogs] == ["common", "disability-card"]
     assert all(c.phrases and c.reply_patterns and c.signs for c in lx.catalogs)
+
+
+def test_phrase_text_reaches_the_clerk_only_when_validated():
+    lx = lexicon()
+
+    message = lx.message_text("want-card")
+    assert (message.phrase_id, message.text_msa, message.text_darija) == ("want-card", "أريد بطاقة", None)
+    for draft_or_unknown in ("lost-card", "nothing"):
+        with pytest.raises(KeyError, match="no validated phrase"):
+            lx.message_text(draft_or_unknown)

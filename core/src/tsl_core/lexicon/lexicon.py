@@ -6,6 +6,7 @@ from pathlib import Path
 
 from tsl_core import config
 from tsl_core.contracts.lexicon import SENSE_ID, Catalog, Phrase, ReplyPattern, Sign, parse_catalog
+from tsl_core.contracts.protocol import MessageText
 
 COMMON = "common"
 CATALOG_FILE = "catalog.json"
@@ -23,6 +24,7 @@ class Lexicon:
         if duplicates := sorted({i for i in ids if ids.count(i) > 1}):
             raise LexiconError(f"ids defined in more than one place: {duplicates}")
         self._signs = {sign.id: sign for c in self.catalogs for sign in c.signs}
+        self._phrases = {phrase.id: phrase for c in self.catalogs for phrase in c.phrases}
         for pattern in (p for c in self.catalogs for p in c.reply_patterns):
             for sign_id in (token for token in pattern.gloss_template if SENSE_ID.match(token)):
                 if sign_id not in self._signs:
@@ -44,6 +46,18 @@ class Lexicon:
     def phrases(self) -> tuple[Phrase, ...]:
         """Signer requests the recognizer may output."""
         return tuple(p for c in self.catalogs for p in c.phrases if p.status == "validated")
+
+    def phrase(self, phrase_id: str) -> Phrase:
+        """A validated phrase; anything else raises, so a draft's text never reaches the clerk."""
+        phrase = self._phrases.get(phrase_id)
+        if phrase is None or phrase.status != "validated":
+            raise KeyError(f"{phrase_id}: no validated phrase")
+        return phrase
+
+    def message_text(self, phrase_id: str) -> MessageText:
+        """The clerk's message for a phrase the signer confirmed."""
+        phrase = self.phrase(phrase_id)
+        return MessageText(phrase.id, phrase.text_msa, phrase.text_darija)
 
     def reply_patterns(self) -> tuple[ReplyPattern, ...]:
         """Clerk replies that can be signed: the pattern and every sign in its template are validated."""

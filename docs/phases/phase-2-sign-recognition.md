@@ -20,7 +20,7 @@ Recognize which known phrase a signer made, with confidence, and turn it into th
 - Confidence thresholds are tuned on validation data, never on the test set.
 - Each case records which language path it uses and why.
 - Data today: one signer (DJO LST); 27 entries have 2–7 takes (78 segments, mostly signed moments apart), the first
-  case's citizen phrases 254, 255 and 162 among them; every other entry has one take; the Ministry LST adds a second signer only for
+  case's citizen phrases 254 and 255 among them (162, also repeated, belongs to scenario 6, a later case); every other entry has one take; the Ministry LST adds a second signer only for
   21 on-screen-title classes. A signer-independent number needs the second takes and new signers of `../DATA_PLAN.md`;
   until then any number is reported as same-signer.
 
@@ -44,11 +44,11 @@ top-1 11.5%, top-3 15.4%; Ministry LST captions top-1 57.1%, top-3 89.3%.
 
 ## Deliverables and tracking
 
-- [ ] Reference set per case, with language path recorded
+- [x] Reference set per case, with language path recorded (`recognition.references`, `evaluation.case_run`): disability-card uses LST only, 17 phrases (13 shared, 4 case), 20 DJO LST recordings, one signer, 0 validated; only 2 phrases have 2+ takes. Leave-one-out on drafts: DTW top-1 0/5, top-3 1/5; nearest neighbour top-1 1/5, top-3 3/5
 - [x] DTW matcher implementing `Recognizer`, with report (`recognition.dtw`): DJO LST top-1 12.8%, top-3 19.2% (baseline 11.5%, 15.4%); Ministry LST top-1 64.3%, top-3 89.3% (baseline 57.1%, 89.3%); same signer. Batched and threaded: 49 ms per query on DJO (was 639 ms; target ≤ 100 ms), 14 ms on Ministry
 - [ ] Confirmation logic with tuned thresholds
 - [ ] (If needed) small trained model + ONNX export, with comparison report
-- [ ] Phrase → validated Arabic text through the lexicon
+- [x] Phrase → validated Arabic text through the lexicon (`Lexicon.phrase`, `Lexicon.message_text`; drafts and unknown ids raise). With every phrase still draft, no text can reach the clerk yet
 
 ## Tests
 
@@ -82,3 +82,19 @@ Unit tests for the matcher and thresholds; evaluation reports per case on held-o
   Ministry (was 88 ms). Measured on a 22-core PC; the thread pool uses up to 8 workers, so a smaller machine will be
   slower. Separate timing script: median 67.6 ms, max 103.7 ms over the DJO queries. `ruff` clean, `pytest` 84
   passed.
+- 2026-12-08 — Reference set and phrase → text. `recognition.references.load_references` turns the recordings each
+  lexicon phrase lists into matcher references; the service passes `Lexicon.phrases()` (validated only), evaluation
+  may pass drafts. `Lexicon.phrase` and `Lexicon.message_text` give the clerk's `message.text` for validated phrases
+  only. The leave-one-out loop moved to `evaluation.leave_one_out`, shared by `dry_run` (unchanged accuracy: DJO LST
+  DTW 12.8% / 19.2%, Ministry LST 64.3% / 89.3%; DJO took 82 ms per query this run against 49 ms before, the same
+  code on a busier machine, so the 100 ms margin is thin) and the new `evaluation.case_run`.
+  - Language path, disability-card: **LST** (D-006). Every phrase has at least one Tunisian recording (DJO LST,
+    signer djo-s01); no Arabic data is used because none covers these administrative phrases and no Arabic dataset
+    is downloaded. To revisit if Tunisian recordings of new signers cannot be made.
+  - The catalog references match the DJO LST segment index exactly: 17 phrases (13 common, 4 case), 20 recordings,
+    no missing file; 0 phrases validated. Only want-disability-card (3 takes) and card-lost (2) can be queried.
+  - Reports `data/reports/case_run_{dtw,nn}_disability-card_2026-12-08_1252.json`, 5 queries among 17 phrases
+    (chance 5.9%): DTW top-1 0/5, top-3 1/5; nearest neighbour top-1 1/5, top-3 3/5. Misses fall mostly on the other
+    card phrases and on need-interpreter. Five same-signer queries say almost nothing either way; together with the
+    DJO take-reliability finding above, the first case cannot be measured before the new recordings of DATA_PLAN.
+    `ruff` clean, `pytest` 88 passed.
