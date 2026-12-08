@@ -36,14 +36,22 @@ keypoints. Nothing in the core knows which client is talking to it.
 
 ## Core components and interfaces
 
-All interfaces live in `core/src/tsl_core/contracts/`. Shapes below are the intent; exact signatures are fixed in
-code during Phase 1 and kept in sync here.
+The shared contracts (keypoint schema, lexicon format, protocol messages: data the Android app also reads) live in
+`core/src/tsl_core/contracts/`. Each module's own interface lives in that module, next to its first implementation
+(e.g. `speech.whisper.SpeechToText`). Shapes below are the intent; exact signatures are fixed in code when each
+module is built and kept in sync here.
+
+Built so far: `contracts.keypoint_schema` (schema v1), `keypoints.mediapipe_tasks` (`extract_holistic` for video,
+`extract_holistic_images` for still images; raw Tasks landmarks, not yet wrapped as `KeypointExtractor`),
+`keypoints.video` and `keypoints.image` (readers), `keypoints.reextract` (dataset re-extraction), `speech.whisper`
+(`SpeechToText`, `WhisperSpeechToText`), `evaluation.text_metrics`, `evaluation.speech_djo_lst` and
+`evaluation.mendeley_tsl`.
 
 | Module | Interface | Input → output | First implementation | Later |
 | --- | --- | --- | --- | --- |
 | `keypoints` | `KeypointExtractor` | video / frames → `KeypointSequence` (schema v1) | MediaPipe (PC) | Same models on Android |
 | `recognition` | `Recognizer.predict` | `KeypointSequence` → ranked `Candidate[]` (phrase id, score) | DTW / nearest-neighbour matcher (D-005) | Small Transformer; TFLite / ONNX on device |
-| `speech` | `SpeechToText.transcribe` | 16 kHz mono audio → `Transcript` | whisper-small-tunisian-derja (int8) | On-device option |
+| `speech` | `SpeechToText.transcribe` | audio file (16 kHz mono) → `Transcript(text, seconds)` | whisper-small-tunisian-derja (faster-whisper, int8, CPU) | On-device option |
 | `matching` | `ReplyMatcher.match` | text → `ReplyIntent(pattern_id, slots)` or `Unsupported` | LLM constrained to the validated pattern list | Local embedding classifier for offline use |
 | `sequencing` | `SignSequencer.build` | `ReplyIntent` → `SignSequence` (tokens, facial markers, coverage level) | Level 1 → 2 → 3 → text fallback (D-009) | — |
 | `rendering` | `ClipAssembler`, `AvatarComposer` | `SignSequence` → joined video / avatar animation | Human clips with crossfade; glTF motion clips blended | — |
@@ -77,10 +85,15 @@ code during Phase 1 and kept in sync here.
 - Storage: `.npz` with `points float32[T,131,3]`, `mask bool[T,131]`, `t float32[T]` (seconds) and a metadata JSON
   (`schema_version`, `source`, `signer_id`, `fps`, `mediapipe_version`, `mediapipe_api`). Fixed-length resampling
   (e.g. 48 frames) is a recognizer input step, not part of the stored schema.
-- Parity: the DJO LST landmarks come from the legacy Holistic solution API (0.10.21); Android uses MediaPipe Tasks.
-  A parity test on the same videos decides, before Phase 2 ends, whether the dataset must be re-extracted with Tasks.
-  Result 2026-12-06 (`core/src/tsl_core/evaluation/mediapipe_parity.py`, 24 windows, 2,212 frames): Tasks 1.3.0 is
-  **not compatible** with the dataset landmarks under the rule set before the run (see `ASSETS_ANALYSIS.md` section 5).
+- Extractor: MediaPipe **Tasks** Holistic landmarker on PC (MediaPipe 1.3.0, model `holistic_landmarker.task`) and on
+  Android (D-019). The DJO LST dataset's own landmarks (legacy API 0.10.21) failed the parity test against Tasks, so
+  both Tunisian datasets were re-extracted with Tasks into `data/keypoints/<dataset>/tasks-1.3.0/` (`djo-lst`,
+  `ministere-lst`); matcher references come only from there (`ASSETS_ANALYSIS.md` section 5,
+  `ASSETS_ANALYSIS_MINISTERE.md` section 4).
+- Re-extraction output today (raw, before schema v1): one `holistic_<video>.npz` per full source video with `pose`,
+  `face`, `left_hand`, `right_hand` (NaN where not detected), `frame_index`, `crop`, `fps`, `mediapipe_version`,
+  `model_sha256`, plus `extraction.json` with detection rates. Per-segment schema v1 files in the storage format above
+  are written by the dataset adapters (Phase 1).
 - Dataset adapters (KArSL, Isharah, Kaggle ISLR) convert their own keypoints into this schema; points a dataset
   lacks stay masked.
 
@@ -97,6 +110,12 @@ One folder per case: `assets/lexicon/<case>/` holds the JSON catalog (text only,
 | Sign | `id`, `gloss`, `language`, `clip`, `motion`, `neutral_start_end`, `validated_by`, `status` |
 
 `status` is `draft`, `validated` or `rejected`; only `validated` entries can be emitted.
+
+**Open before v1 is fixed in code (Phase 1)**, proposed by the analyses, not yet decided:
+- `direction` (citizen, agent, both) and `theme`, as in the DJO LST vocabulary (`ASSETS_ANALYSIS.md` section 6);
+- `source` for the wording of a reply: the official ministry sheet and section it comes from
+  (`SOURCE_SOCIAL_GOV.md` section 2), so a reviewer can check it;
+- sense-level ids (`lemma#sense`) so homographs cannot collide (`REFERENCE_ISHARAT.md`, idea 1).
 
 ### Message protocol v1 (WebSocket `/ws/session/{session_id}?role=signer|clerk`)
 
@@ -149,7 +168,7 @@ TunisianSignAssistant/
   apps/web/                  simulation client: /signer, /clerk, /review pages
   android/                   Android app (Phase 6)
   assets/lexicon/<case>/     validated catalogs (text only)
-  scripts/                   dataset adapters and one-off tools
+  scripts/                   one-off tools (dataset adapters and re-extraction live in core/)
   data/                      datasets, media, keypoints, reports (not in git)
 ```
 
@@ -158,7 +177,7 @@ TunisianSignAssistant/
 | Area | Choice |
 | --- | --- |
 | Core language | Python 3.11 |
-| Keypoints | MediaPipe (Holistic / Tasks), same versions on PC and Android |
+| Keypoints | MediaPipe Tasks Holistic landmarker (MediaPipe 1.3.0, `holistic_landmarker.task`), same model on PC and Android (D-019) |
 | Recognition | NumPy DTW matcher → PyTorch small Transformer → ONNX / TFLite export |
 | Speech-to-text | whisper-small-tunisian-derja (faster-whisper, int8); TuniSpeech large model for comparison |
 | Reply matching | LLM constrained to the validated pattern list; embedding classifier fallback |

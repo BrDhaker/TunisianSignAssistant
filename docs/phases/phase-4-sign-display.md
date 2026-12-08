@@ -19,6 +19,8 @@ so they can be compared (D-010).
 - Bad captures are re-recorded, not hand-fixed: a sign with no take above the quality threshold is flagged.
 - Every sign starts and ends in the same neutral pose (clips and motion).
 - Only `validated` signs are rendered; review page approvals update lexicon status.
+- Ministry LST clips are shown only after written reuse permission (`../SOURCE_SOCIAL_GOV.md` section 6); segments
+  with a burned-in title are not used as human clips.
 
 ## Tools
 
@@ -27,7 +29,9 @@ a ready-made rigged character with full finger bones and facial blendshapes, Thr
 
 ## Workflow
 
-1. Capture pipeline: video → SMPL-X body and hands + face blendshapes.
+1. Capture pipeline: video → SMPL-X body and hands + face blendshapes. First check whether the existing motion is
+   enough for a first avatar: Tasks landmarks of both Tunisian datasets and their avatar JSON (metric 3D pose,
+   finger flexion, face); SMPLer-X is added only for what they cannot drive.
 2. Automatic cleanup: smoothing, gap filling, bone lengths, joint limits, hand-swap fix, lower-body lock, trimming,
    retargeting, glTF export.
 3. Best-take scoring and re-record flags.

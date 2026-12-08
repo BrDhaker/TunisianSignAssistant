@@ -23,7 +23,7 @@ Every reply passes three checks in order; the project moves to Android only when
 | Measure | Target |
 | --- | --- |
 | Phrase recognition on held-out signers | ≥ 90% top-1, ≥ 98% top-3 |
-| Speech recognition error rate on Darija clerk replies | ≤ 20% |
+| Speech recognition error rate (WER) on Darija clerk replies | ≤ 20% (Phase 0 proxy on DJO LST announcements: 172.2%, not decisive; measured on clerk replies in Phase 3, D-022) |
 | Reply matched to the right pattern | ≥ 95% |
 | Round-trip accuracy (avatar output recognized as intended) | ≥ 95% before human review |
 | Deaf testers understand the reply (avatar and human scored separately) | ≥ 90% |
@@ -31,5 +31,10 @@ Every reply passes three checks in order; the project moves to Android only when
 
 ## Reports
 
-Each evaluation run writes one report under `data/reports/<date>-<module>.md` (or `.json`) with the dataset split,
-model version, numbers and failures. Phase docs link the reports their exit criteria rely on.
+Each evaluation run writes one JSON report under `data/reports/<evaluation>_<subject>_<date>.json` (e.g.
+`mediapipe_parity_2026-12-06.json`, `speech_wer_<model>_<date>_<HHMM>.json`) with the test set, model version and settings,
+numbers and per-item failures. Phase docs link the reports their exit criteria rely on.
+
+Report each number with its type, so a coverage or proxy number is never read as accuracy: **measured** on the
+target task, **proxy** (a related test set, e.g. Darija announcements instead of clerk replies), **coverage** (how
+much of a lexicon or text has a validated sign), **Deaf-rated** (from Deaf testers).

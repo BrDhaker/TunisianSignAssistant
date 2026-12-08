@@ -31,6 +31,8 @@ A two-way conversation between a Deaf signer and a speaking clerk in a Tunisian 
 - **Cases:** prepared administrative requests, chosen from the recorded Tunisian videos available (D-014). First
   case: the **disability card at the social affairs office** (DJO LST dataset), with the shared reception and
   communication-repair dialogues (D-017). Candidate scenarios and their data coverage: `ASSETS_ANALYSIS.md` section 7.
+  The service's official wording comes from the ministry's own sheets (`SOURCE_SOCIAL_GOV.md`), and the Ministry LST
+  dataset has an interpreter signing them (`ASSETS_ANALYSIS_MINISTERE.md`).
 - **Language:** Tunisian Sign Language first; Arabic (mostly Saudi) sign data and models as the fallback, chosen per
   case by how much data and how many ready-made models exist (see D-006).
 

@@ -16,8 +16,9 @@ protocol v1 (architecture stage B).
 
 ## Phase rules
 
-- MediaPipe model versions and keypoint normalization match the core exactly; a test compares phone and PC keypoints
-  on the same video.
+- MediaPipe model versions and keypoint normalization match the core exactly (Tasks Holistic landmarker,
+  `holistic_landmarker.task` with the sha256 recorded in `extraction.json`, D-019); a test compares phone and PC
+  keypoints on the same video.
 - The app holds no recognition or matching logic; it only captures, sends, confirms and displays.
 - Phones send keypoints, never video.
 

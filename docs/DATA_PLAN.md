@@ -5,7 +5,8 @@ recognition training, human signer display clips and avatar motion.
 
 ## Sources, in order
 
-1. Existing recorded Tunisian request videos (user's personal resources, ATILS, public videos).
+1. Existing recorded Tunisian request videos (user's personal resources, ATILS, public videos such as the ministry's
+   signed service videos, `SOURCE_SOCIAL_GOV.md`).
 2. New recordings with Tunisian signers and an interpreter.
 3. Arabic (mostly Saudi) datasets as fallback for cases with no Tunisian data (see `RESOURCES.md`).
 
@@ -38,6 +39,27 @@ Scenario coverage is in `ASSETS_ANALYSIS.md` section 7. In order of value:
    013 "it's your turn".
 4. **Record second takes of the citizen phrases above**, first by the dataset signer, then by new signers. This is
    the first step toward a recognition accuracy number.
+
+## Ministry LST dataset and official texts: first steps (2026-12-07)
+
+From `SOURCE_SOCIAL_GOV.md` and `ASSETS_ANALYSIS_MINISTERE.md`:
+
+1. **Check the first-case replies against the official sheets** during review session 1:
+   - 154 (documents) leaves out the written request to the minister: keep the clip with a note, or re-record it;
+   - 119 (regional committee) matches the official wording word for word;
+   - 117, 118, 150, 255 have official wording to check against (documents, expiry, free, loss certificate);
+   - 159 (200 dinars a month; on the site only the INPE host-family allowance) and 124 (objection; official for the
+     AMEN programme) fit the generic scenarios 8 and 6, not a disability-card dialogue.
+2. **Align the m6 and m7 phrases** (renewal and granting, 45 independent phrases) with their official sheets, section
+   by section, then have an interpreter validate each one. Then m3, m4, m5. m1/m2 last (same footage, children's
+   services, outside the first case).
+3. **Ask for reuse rights** of the 8 ministry videos (hotline 1868, switchboard 71 150 000, GIZ) before any clip is
+   shown to a signer. A written yes also settles whether the kafala video (`tI69s-LzyJ0`) may be downloaded.
+4. **Find reviewers and signers** among the 35 Deaf associations listed in `SOURCE_SOCIAL_GOV.md` (national office
+   of الجمعية التونسية لمساعدة الصم in Tunis first) and the specialised-education centres in the ministry's open data.
+5. **New scenario candidates** from the official sheets, once 1–2 are done: renewal documents by disability type
+   (hearing or vision test), delay and validity, card types, rights given by the card, the social case study, and
+   integration aids or income projects (both need the care card).
 
 ## Recording rules
 

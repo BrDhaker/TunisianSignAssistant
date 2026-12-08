@@ -28,7 +28,8 @@ Dataset facts (README, checked against the files):
   skeleton overlay 640×432. Clips are re-encoded (H.264 CRF 20–23), not stream copies.
 - **Key frames:** 9 per segment (k0–k7 + peak) × 6 views = 19,386 JPG.
 - **Audio:** 359 WAV (16 kHz) of the guide's spoken announcement before each sign.
-- **Landmarks** (MediaPipe Holistic 0.10.21, legacy solution API, `model_complexity=1`, refined face):
+- **Landmarks** (MediaPipe Holistic 0.10.21, legacy solution API, `model_complexity=1`, refined face; superseded for
+  matching by the Tasks re-extraction, section 5):
     - per segment `.npz`: pose 33 (+ metric `pose_world`), face 478, hands 2×21, 15 finger angles per hand,
       12 face metrics;
     - per segment Kaggle ISLR `.parquet` (543 points per frame per the README; contents not opened, no parquet
@@ -114,9 +115,8 @@ data/raw/djo-lst/                      (ignored by git)
 - Keep the 3 masters: clips are lossy re-encodes, so any re-segmentation or re-extraction must start from them.
 - Keep the 359 sign clips as display assets (human signer option) and the per-segment landmarks as the working data.
 - Extract frames only on demand (thumbnails, review, visual checks); the 9 key frames per clip already cover review.
-- Re-extract keypoints from the masters with the **MediaPipe Tasks** Holistic landmarker before Phase 2 ends: the
-  dataset used the legacy solution API, while Android uses Tasks; a parity check decides whether re-extraction is
-  required.
+- The dataset used the legacy solution API, while Android uses **MediaPipe Tasks**: a parity check decided whether
+  the masters had to be re-extracted with Tasks (yes, below).
 
 **Parity test, 2026-12-06** (report `data/reports/mediapipe_parity_2026-12-06.json`): 24 sign windows (every 15th
 segment), 2,212 frames, each after 30 warm-up frames; 2D error in shoulder widths in schema v1 space. Rule fixed before
@@ -138,15 +138,30 @@ the run: median error ≤ 0.05 per group and hand detection agreement ≥ 90%.
   rerun starts 30 frames before each window.
 - Consequence: matcher references from the dataset landmarks and Android queries from Tasks would not come from the
   same extractor. The planned remedy is to re-extract the dataset from the 3 masters with Tasks.
-- MediaPipe 0.10.21's Tasks Holistic landmarker crashes on the 3rd frame (`packet is empty`), so Tasks runs on
-  MediaPipe 1.3.0 in a separate environment `core/.venv-tasks`; 1.3.0 no longer includes the legacy API.
+- MediaPipe 0.10.21's Tasks Holistic landmarker crashes on the 3rd frame (`packet is empty`); Tasks ran on MediaPipe
+  1.3.0, which no longer includes the legacy API. The two-environment parity script is in commit `3541a5b`; it was
+  removed when the core moved to MediaPipe 1.3.0 only (D-019).
+
+**Re-extraction with Tasks, 2026-12-06** (`tsl_core.keypoints.reextract djo-lst`, summary in
+`data/keypoints/djo-lst/tasks-1.3.0/extraction.json`): the 3 masters, every frame, same crop, video mode from the first
+frame, MediaPipe 1.3.0. 350 MB (float32, compressed). 32 min on this PC (27–32 fps).
+
+| Video | Frames (dataset / Tasks) | Left hand detected (dataset / Tasks) | Right hand detected (dataset / Tasks) |
+| --- | --- | --- | --- |
+| DJO_1 | 13,978 / 13,978 | 75.0% / 78.7% | 84.5% / 82.8% |
+| DJO_2 | 15,547 / 15,547 | 59.7% / 70.9% | 79.0% / 79.5% |
+| DJO_3 | 29,465 / 29,465 | 68.9% / 76.5% | 82.2% / 80.5% |
+
+- Pose and face are detected on 99.4–100% of frames with both extractors.
+- Tasks finds the left hand more often (+3.7 to +11.2 points); the right hand stays within 1.7 points.
+- The dataset's original landmarks stay in `data/raw/djo-lst/` as received; they are not used for matching.
 
 ## 6. How the assets map to the system
 
 | System part | What the assets give | Gap |
 | --- | --- | --- |
 | Lexicon (Phase 1) | 258 entries with Derja, MSA, French, gloss, theme and **direction** = signer phrases (citizen), clerk replies (agent), shared | Add `direction` and `theme` to lexicon format v1; nothing is `validated` yet |
-| Keypoint schema (Phase 1) | `train_ready_T48` layout: pose 25, hands 2×21, mouth 40, brows/eyes 24 = **131 points** | Adopted as schema v1 (D-018): the data is reused directly; Tasks parity test still to run |
+| Keypoint schema (Phase 1) | `train_ready_T48` layout: pose 25, hands 2×21, mouth 40, brows/eyes 24 = **131 points** | Adopted as schema v1 (D-018); the layout is reused, the points now come from the Tasks re-extraction (section 5, D-019) |
 | Recognition (Phase 2) | Reference recordings for the DTW matcher on 237 entries; 27 entries with repeated takes | One signer only: no held-out-signer test possible; 6–10 more signers needed (DATA_PLAN) |
 | Reply display — human (Phase 4) | Real Tunisian signer clips for the clerk vocabulary; the sampled clip starts in a rest pose | Neutral start/end not verified on every clip; labels must be validated first |
 | Reply display — avatar (Phase 4) | Per-frame metric 3D pose, finger flexion and face metrics: a ready motion source from MediaPipe | Retargeting to a rigged character still to build; SMPL-X capture may not be needed for a first version |
@@ -191,6 +206,12 @@ A = clerk.
 **Weaker or blocked (4):** 5 lost or expired card (256, 118, 117 to check); 7 case status (126, 125, 127 to check);
 16 wrong office (011, 132 to check); 9 AMEN social application (blocked: 105 "fill in the form" has no clip; 012
 "take a ticket" and 013 "it's your turn" have no clip either).
+
+**Checked against the ministry's official sheets** (`SOURCE_SOCIAL_GOV.md`, 2026-12-07): 154 leaves out the written
+request to the minister (scenario 3); 119 matches the official wording (scenario 4); 255 matches the renewal rule
+(loss certificate, scenario 5); the objection in 124 is official for the AMEN programme (scenario 6), not for the
+disability card; on the pages read, « 200 dinars a month » (159, scenario 8) appears only as the INPE host-family
+allowance.
 
 **What can be tested:**
 

@@ -9,7 +9,8 @@ Start every session by reading this file, `CHANGELOG.md` (latest entries) and th
 
 ## Current status
 
-- Current phase: **Phase 0 — Resource evaluation and setup** → [docs/phases/phase-0-resource-evaluation.md](docs/phases/phase-0-resource-evaluation.md)
+- Current phase: **Phase 1 — Core foundation** → [docs/phases/phase-1-core-foundation.md](docs/phases/phase-1-core-foundation.md)
+- Phase 0 — Resource evaluation and setup: **Done** 2026-12-08 (speech criterion waived, moved to Phase 3, D-022)
 - Phase list and status: [docs/phases/README.md](docs/phases/README.md)
 
 ## Golden rules
@@ -62,6 +63,9 @@ Start every session by reading this file, `CHANGELOG.md` (latest entries) and th
 | [docs/QUALITY.md](docs/QUALITY.md) | Quality checks, round-trip test, targets |
 | [docs/DATA_PLAN.md](docs/DATA_PLAN.md) | Tunisian recordings: what, how many, consent |
 | [docs/ASSETS_ANALYSIS.md](docs/ASSETS_ANALYSIS.md) | DJO LST dataset: inventory, duplicates, label reliability, mapping to the system |
+| [docs/ASSETS_ANALYSIS_MINISTERE.md](docs/ASSETS_ANALYSIS_MINISTERE.md) | Ministry LST dataset (7 official videos, second signer): same analysis |
+| [docs/SOURCE_SOCIAL_GOV.md](docs/SOURCE_SOCIAL_GOV.md) | social.gov.tn: origin of the ministry videos, official disability-card texts, open data, Deaf associations |
+| [docs/REFERENCE_ISHARAT.md](docs/REFERENCE_ISHARAT.md) | Isharat text → sign video widget: observed pipeline, metrics, lessons |
 | [docs/phases/](docs/phases/README.md) | One doc per phase: rules, tools, workflow, tracking |
 | [CHANGELOG.md](CHANGELOG.md) | Every change, newest first |
 
@@ -77,9 +81,7 @@ Start every session by reading this file, `CHANGELOG.md` (latest entries) and th
 
 ## Commands
 
-Run from `core/` in PowerShell. Python 3.11 is required (MediaPipe 0.10.21, used by the DJO LST landmarks, has no
-wheels for 3.13+). `.venv` holds MediaPipe 0.10.21 (legacy API); `.venv-tasks` holds MediaPipe 1.3.0 for the Tasks
-API, whose Holistic landmarker crashes in 0.10.21.
+Run from `core/` in PowerShell, with Python 3.11 and one environment `.venv` (MediaPipe 1.3.0, Tasks API, D-019).
 
 | Task | Command |
 | --- | --- |
@@ -87,8 +89,8 @@ API, whose Holistic landmarker crashes in 0.10.21.
 | Format | `.venv\Scripts\ruff format .` |
 | Lint | `.venv\Scripts\ruff check .` |
 | Full test suite | `.venv\Scripts\python -m pytest` |
-| Tasks environment (MediaPipe 1.3.0, once) | `py -3.11 -m venv .venv-tasks; .venv-tasks\Scripts\python -m pip install mediapipe==1.3.0; .venv-tasks\Scripts\python -m pip install --no-deps -e .` |
-| MediaPipe parity test | `.venv-tasks\Scripts\python -m tsl_core.evaluation.mediapipe_parity extract-tasks` then `.venv\Scripts\python -m tsl_core.evaluation.mediapipe_parity compare` |
+| Re-extract a dataset's landmarks with Tasks | `.venv\Scripts\python -m tsl_core.keypoints.reextract djo-lst` (~32 min) or `ministere-lst` |
+| Speech error rate on the DJO LST announcements | `.venv\Scripts\python -m tsl_core.evaluation.speech_djo_lst` (~2 min; needs a few GB of free memory) |
 
 ## Domain rules
 

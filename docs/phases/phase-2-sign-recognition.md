@@ -19,6 +19,9 @@ Recognize which known phrase a signer made, with confidence, and turn it into th
 - Test splits by signer; the 2 held-out signers never appear in references or training.
 - Confidence thresholds are tuned on validation data, never on the test set.
 - Each case records which language path it uses and why.
+- Data today: one take per citizen phrase from one signer (DJO LST); the Ministry LST adds a second signer only for
+  21 on-screen-title classes. A signer-independent number needs the second takes and new signers of `../DATA_PLAN.md`;
+  until then any number is reported as same-signer.
 
 ## Tools
 
