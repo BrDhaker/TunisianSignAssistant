@@ -1,6 +1,8 @@
 """Keypoint schema v1: 131 points per frame derived from MediaPipe Holistic landmarks (D-018)."""
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
@@ -75,3 +77,47 @@ def to_schema(raw: RawLandmarks) -> SchemaKeypoints:
     mask = ~np.isnan(points).any(axis=-1)
     points[~mask] = np.nan
     return SchemaKeypoints(points=points.astype(np.float32), mask=mask)
+
+
+@dataclass(frozen=True)
+class SequenceMetadata:
+    source: str  # dataset and range, e.g. "djo-lst:DJO_1[1200:1350]"
+    signer_id: str  # pseudonymized
+    fps: float
+    mediapipe_version: str
+    mediapipe_api: str  # e.g. "tasks-holistic"
+    schema_version: str = SCHEMA_VERSION
+
+
+@dataclass(frozen=True)
+class KeypointSequence:
+    """One stored schema v1 sequence: what extractors write and recognizers read."""
+
+    keypoints: SchemaKeypoints
+    t: FloatArray  # (T,) seconds from the first frame
+    metadata: SequenceMetadata
+
+
+def save_sequence(path: Path, sequence: KeypointSequence) -> None:
+    """`.npz` with points (NaN where masked), mask, t and the metadata as a JSON string."""
+    np.savez_compressed(
+        path,
+        points=sequence.keypoints.points,
+        mask=sequence.keypoints.mask,
+        t=sequence.t,
+        metadata=np.array(json.dumps(asdict(sequence.metadata))),
+    )
+
+
+def load_sequence(path: Path) -> KeypointSequence:
+    with np.load(path, allow_pickle=False) as data:
+        points, mask, t = data["points"], data["mask"], data["t"]
+        metadata = SequenceMetadata(**json.loads(str(data["metadata"])))
+    if metadata.schema_version != SCHEMA_VERSION:
+        raise ValueError(f"{path.name}: schema {metadata.schema_version}, expected {SCHEMA_VERSION}")
+    frames = len(t)
+    if points.shape != (frames, N_POINTS, 3) or mask.shape != (frames, N_POINTS):
+        raise ValueError(f"{path.name}: shapes {points.shape}, {mask.shape} do not match {frames} frames")
+    return KeypointSequence(
+        SchemaKeypoints(points.astype(np.float32), mask.astype(bool)), t.astype(np.float32), metadata
+    )

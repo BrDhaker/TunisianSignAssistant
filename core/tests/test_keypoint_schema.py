@@ -1,11 +1,16 @@
 import numpy as np
+import pytest
 
 from tsl_core.contracts.keypoint_schema import (
     BROWS_EYES_INDICES,
     GROUPS,
     MOUTH_INDICES,
     N_POINTS,
+    KeypointSequence,
     RawLandmarks,
+    SequenceMetadata,
+    load_sequence,
+    save_sequence,
     to_schema,
 )
 
@@ -59,3 +64,28 @@ def test_frame_without_shoulders_is_fully_masked():
     keypoints = to_schema(raw)
     assert not keypoints.mask[0].any()
     assert keypoints.mask[1].all()
+
+
+def make_sequence(schema_version: str = "1") -> KeypointSequence:
+    raw = make_raw()
+    raw.left_hand[1] = np.nan
+    metadata = SequenceMetadata("test:clip[0:2]", "signer-01", 30.0, "1.3.0", "tasks-holistic", schema_version)
+    return KeypointSequence(to_schema(raw), np.array([0.0, 1 / 30], dtype=np.float32), metadata)
+
+
+def test_sequence_round_trips_through_npz(tmp_path):
+    sequence = make_sequence()
+    save_sequence(tmp_path / "clip.npz", sequence)
+
+    loaded = load_sequence(tmp_path / "clip.npz")
+
+    assert loaded.metadata == sequence.metadata
+    np.testing.assert_array_equal(loaded.keypoints.mask, sequence.keypoints.mask)
+    np.testing.assert_array_equal(loaded.keypoints.points, sequence.keypoints.points)  # NaN compare equal here
+    np.testing.assert_array_equal(loaded.t, sequence.t)
+
+
+def test_load_rejects_another_schema_version(tmp_path):
+    save_sequence(tmp_path / "old.npz", make_sequence(schema_version="0"))
+    with pytest.raises(ValueError, match="schema 0"):
+        load_sequence(tmp_path / "old.npz")

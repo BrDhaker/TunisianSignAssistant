@@ -31,9 +31,10 @@ Every reply passes three checks in order; the project moves to Android only when
 
 ## Reports
 
-Each evaluation run writes one JSON report under `data/reports/<evaluation>_<subject>_<date>.json` (e.g.
-`mediapipe_parity_2026-12-06.json`, `speech_wer_<model>_<date>_<HHMM>.json`) with the test set, model version and settings,
-numbers and per-item failures. Phase docs link the reports their exit criteria rely on.
+Each evaluation run writes one JSON report through `tsl_core.evaluation.report.write_report`:
+`data/reports/<evaluation>_<subject>_<YYYY-MM-DD_HHMM>.json` (e.g. `speech_wer_<model>_…`, `dry_run_djo-lst_…`), with the
+run time, the git commit and whether the tree had uncommitted changes, the test set, model version and settings,
+numbers and per-item failures. (The 2026-12-06 parity report predates the helper and has only the date.) Phase docs link the reports their exit criteria rely on.
 
 Report each number with its type, so a coverage or proxy number is never read as accuracy: **measured** on the
 target task, **proxy** (a related test set, e.g. Darija announcements instead of clerk replies), **coverage** (how

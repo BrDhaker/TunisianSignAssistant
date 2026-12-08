@@ -1,0 +1,249 @@
+{
+  "lexicon_version": "1",
+  "case": "disability-card",
+  "phrases": [
+    {
+      "id": "want-disability-card",
+      "text_msa": "أريد استخراج بطاقة إعاقة",
+      "text_darija": "نحبّ نطلّع بطاقة إعاقة",
+      "gloss": "JE_VEUX_OBTENIR_UNE_CARTE",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v3_u219.npz",
+        "keypoints/djo-lst/schema-v1/v3_u221.npz",
+        "keypoints/djo-lst/schema-v1/v3_u222.npz"
+      ],
+      "status": "draft",
+      "theme": "disability_card",
+      "source": {
+        "document": "djo-lst:254"
+      }
+    },
+    {
+      "id": "change-card-category",
+      "text_msa": "أريد تغيير صنف بطاقة الإعاقة",
+      "text_darija": "نحبّ نبدّل صنف البطاقة",
+      "gloss": "JE_VEUX_CHANGER_LA_CATEGORIE",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v3_u232.npz"
+      ],
+      "status": "draft",
+      "theme": "disability_card",
+      "source": {
+        "document": "djo-lst:257"
+      }
+    },
+    {
+      "id": "card-expired",
+      "text_msa": "انتهت صلوحية بطاقة الإعاقة",
+      "text_darija": "بطاقة الإعاقة متاعي كمّلت مدّتها",
+      "gloss": "MA_CARTE_D_HANDICAPE_A",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v3_u231.npz"
+      ],
+      "status": "draft",
+      "theme": "disability_card",
+      "source": {
+        "document": "djo-lst:256"
+      }
+    },
+    {
+      "id": "card-lost",
+      "text_msa": "فقدت بطاقة الإعاقة",
+      "text_darija": "بطاقة الإعاقة متاعي ضاعت",
+      "gloss": "J_AI_PERDU_MA_CARTE",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v3_u223.npz",
+        "keypoints/djo-lst/schema-v1/v3_u228.npz"
+      ],
+      "status": "draft",
+      "theme": "disability_card",
+      "source": {
+        "document": "djo-lst:255"
+      }
+    }
+  ],
+  "reply_patterns": [
+    {
+      "id": "go-to-place",
+      "examples": [
+        "لازمك تمشي لـ الوحدة المحلية للنهوض الاجتماعي",
+        "عليك التوجه إلى الوحدة المحلية للنهوض الاجتماعي"
+      ],
+      "gloss_template": [
+        "you-must-go-to#1",
+        "{place}"
+      ],
+      "level": 2,
+      "status": "draft",
+      "theme": "procedures",
+      "source": {
+        "document": "djo-lst:133"
+      },
+      "slots": [
+        {
+          "name": "place",
+          "kind": "place"
+        }
+      ]
+    },
+    {
+      "id": "card-documents",
+      "examples": [
+        "باش تطلّع بطاقة إعاقة لازمك مضمون ولادة، كوبي من بطاقة التعريف، زوز تصاور وشهادة طبية",
+        "مكونات الملف: مطلب كتابي باسم وزير الشؤون الاجتماعية، مضمون ولادة، نسخة من بطاقة التعريف الوطنية، صورتان شمسيتان، شهادة طبية لطلب بطاقة إعاقة"
+      ],
+      "gloss_template": [
+        "card-documents#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "disability_card",
+      "source": {
+        "document": "https://www.social.gov.tn/ar/%D8%A5%D8%B3%D9%86%D8%A7%D8%AF-%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%A5%D8%B9%D8%A7%D9%82%D8%A9",
+        "section": "مكونات الملف"
+      }
+    },
+    {
+      "id": "service-is-free",
+      "examples": [
+        "بلاش",
+        "مجاني"
+      ],
+      "gloss_template": [
+        "free#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "disability_card",
+      "source": {
+        "document": "djo-lst:150"
+      }
+    },
+    {
+      "id": "bring-document",
+      "examples": [
+        "لازمك تجيب شهادة طبية",
+        "يجب أن تحضر شهادة طبية"
+      ],
+      "gloss_template": [
+        "you-must-bring#1",
+        "{document}"
+      ],
+      "level": 2,
+      "status": "draft",
+      "theme": "procedures",
+      "source": {
+        "document": "djo-lst:117"
+      },
+      "slots": [
+        {
+          "name": "document",
+          "kind": "document"
+        }
+      ]
+    },
+    {
+      "id": "regional-committee",
+      "examples": [
+        "الملف باش يتعدّى على اللجنة الجهوية",
+        "يعرض الملف على اللجنة الجهوية"
+      ],
+      "gloss_template": [
+        "regional-committee#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "procedures",
+      "source": {
+        "document": "https://www.social.gov.tn/ar/%D8%A5%D8%B3%D9%86%D8%A7%D8%AF-%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%A5%D8%B9%D8%A7%D9%82%D8%A9",
+        "section": "إيداع الملف"
+      }
+    },
+    {
+      "id": "document-expired",
+      "examples": [
+        "الورقة هذي كمّلت مدّتها",
+        "هذه الوثيقة منتهية الصلوحية"
+      ],
+      "gloss_template": [
+        "document-expired#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "procedures",
+      "source": {
+        "document": "djo-lst:118"
+      }
+    }
+  ],
+  "signs": [
+    {
+      "id": "you-must-go-to#1",
+      "gloss": "VOUS_DEVEZ_VOUS_RENDRE_A",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "procedures"
+    },
+    {
+      "id": "local-social-promotion-unit#1",
+      "gloss": "UNITE_LOCALE_DE_PROMOTION_SOCIALE",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "places"
+    },
+    {
+      "id": "card-documents#1",
+      "gloss": "POUR_LA_CARTE_D_HANDICAPE",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "disability_card"
+    },
+    {
+      "id": "free#1",
+      "gloss": "GRATUIT",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "disability_card"
+    },
+    {
+      "id": "you-must-bring#1",
+      "gloss": "VOUS_DEVEZ_APPORTER",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "procedures"
+    },
+    {
+      "id": "medical-certificate#1",
+      "gloss": "CERTIFICAT_MEDICAL",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "documents"
+    },
+    {
+      "id": "regional-committee#1",
+      "gloss": "LE_DOSSIER_PASSERA_DEVANT_LA",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "procedures"
+    },
+    {
+      "id": "document-expired#1",
+      "gloss": "CE_DOCUMENT_EST_EXPIRE",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "procedures"
+    }
+  ]
+}

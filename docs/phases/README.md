@@ -6,8 +6,8 @@ The workflow that applies to every phase (feature loop, full phase test, docs ch
 | # | Phase | Status | Doc |
 | --- | --- | --- | --- |
 | 0 | Resource evaluation and setup | Done (speech criterion waived, D-022) | [phase-0-resource-evaluation.md](phase-0-resource-evaluation.md) |
-| 1 | Core foundation | In progress | [phase-1-core-foundation.md](phase-1-core-foundation.md) |
-| 2 | Sign recognition (sign → text) | Not started | [phase-2-sign-recognition.md](phase-2-sign-recognition.md) |
+| 1 | Core foundation | Done | [phase-1-core-foundation.md](phase-1-core-foundation.md) |
+| 2 | Sign recognition (sign → text) | In progress | [phase-2-sign-recognition.md](phase-2-sign-recognition.md) |
 | 3 | Reply path (text / voice → sign sequence) | Not started | [phase-3-reply-path.md](phase-3-reply-path.md) |
 | 4 | Sign display (avatar and human signer) | Not started | [phase-4-sign-display.md](phase-4-sign-display.md) |
 | 5 | End-to-end simulation and validation | Not started | [phase-5-end-to-end-simulation.md](phase-5-end-to-end-simulation.md) |

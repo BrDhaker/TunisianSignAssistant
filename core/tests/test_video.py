@@ -2,7 +2,7 @@ import cv2
 import numpy as np
 import pytest
 
-from tsl_core.keypoints.video import frame_count, read_frames
+from tsl_core.keypoints.video import frame_count, read_frames, video_fps
 
 
 @pytest.fixture
@@ -33,3 +33,9 @@ def test_reads_a_range(video):
 def test_range_past_the_end_raises(video):
     with pytest.raises(RuntimeError):
         list(read_frames(video, (0, 0, 32, 48), start=2, end=9))
+
+
+def test_reads_whole_frames_and_frame_rate(video):
+    frames = list(read_frames(video))
+    assert frames[0].shape == (48, 64, 3)
+    assert video_fps(video) == pytest.approx(30)

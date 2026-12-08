@@ -1,6 +1,6 @@
 # Phase 2 — Sign recognition (sign → text)
 
-**Status:** Not started · **Depends on:** Phase 1
+**Status:** In progress (opened 2026-12-08) · **Depends on:** Phase 1 (Done)
 
 ## Goal
 
@@ -19,13 +19,19 @@ Recognize which known phrase a signer made, with confidence, and turn it into th
 - Test splits by signer; the 2 held-out signers never appear in references or training.
 - Confidence thresholds are tuned on validation data, never on the test set.
 - Each case records which language path it uses and why.
-- Data today: one take per citizen phrase from one signer (DJO LST); the Ministry LST adds a second signer only for
+- Data today: one signer (DJO LST); 27 entries have 2–7 takes (78 segments, mostly signed moments apart), the first
+  case's citizen phrases 254, 255 and 162 among them; every other entry has one take; the Ministry LST adds a second signer only for
   21 on-screen-title classes. A signer-independent number needs the second takes and new signers of `../DATA_PLAN.md`;
   until then any number is reported as same-signer.
 
 ## Tools
 
-NumPy (DTW), PyTorch (only if training is needed), ONNX export, the Phase 1 evaluation helper.
+NumPy (DTW), PyTorch (only if training is needed), ONNX export, the Phase 1 report helper (`evaluation.report`).
+
+Already built in Phase 1 (extend, do not rewrite): the `Recognizer` interface and the nearest-neighbour baseline
+(`recognition.nearest_neighbour`), the leave-one-out dry run (`evaluation.dry_run`), schema v1 segments of both
+Tunisian datasets (`datasets`), the `Lexicon` with validated-only access. Baseline to beat (same signer): DJO LST
+top-1 11.5%, top-3 15.4%; Ministry LST captions top-1 57.1%, top-3 89.3%.
 
 ## Workflow
 
@@ -55,3 +61,5 @@ Unit tests for the matcher and thresholds; evaluation reports per case on held-o
 - Full test suite and lint pass; docs check done.
 
 ## Log
+
+- 2026-12-08 — Phase opened after the Phase 1 close.

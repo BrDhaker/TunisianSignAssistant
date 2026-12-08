@@ -11,15 +11,14 @@ Run: python -m tsl_core.evaluation.speech_djo_lst
 """
 
 import csv
-import json
 import logging
 import statistics
 import wave
 from dataclasses import asdict, dataclass
-from datetime import datetime
 from pathlib import Path
 
 from tsl_core import config
+from tsl_core.evaluation.report import write_report
 from tsl_core.evaluation.text_metrics import char_errors, normalize_arabic, word_errors
 from tsl_core.speech.whisper import WhisperSpeechToText
 
@@ -101,7 +100,6 @@ def run() -> dict[str, object]:
         durations.append(audio_seconds(sample.audio))
         clips.append({"uid": sample.uid, "vocab_id": sample.vocab_id, "hypothesis": transcript.text, **asdict(scored)})
     return {
-        "date": datetime.now().strftime("%Y-%m-%d_%H%M"),
         "model": MODEL_NAME,
         "decoding": model.settings(),
         "test_set": "DJO LST announcements of sur_audio clips, one per WAV file",
@@ -119,9 +117,7 @@ def run() -> dict[str, object]:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     report = run()
-    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    path = config.REPORTS_DIR / f"speech_wer_{MODEL_NAME}_{report['date']}.json"
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    path = write_report(f"speech_wer_{MODEL_NAME}", report)
     logger.info("report: %s", path)
     logger.info("model: %s", report["model_scores"])
     logger.info("baseline: %s", report["baseline_whisper_large_v3_turbo"])

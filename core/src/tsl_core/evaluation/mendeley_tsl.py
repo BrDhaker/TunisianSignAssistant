@@ -7,10 +7,8 @@ feed our landmark-based matcher (D-015); they say nothing about the signs themse
 Run: python -m tsl_core.evaluation.mendeley_tsl
 """
 
-import json
 import logging
 from dataclasses import asdict, dataclass
-from datetime import date
 from pathlib import Path
 
 import mediapipe as mp
@@ -18,6 +16,7 @@ import numpy as np
 
 from tsl_core import config
 from tsl_core.contracts.keypoint_schema import RawLandmarks
+from tsl_core.evaluation.report import write_report
 from tsl_core.keypoints.image import read_image_rgb
 from tsl_core.keypoints.mediapipe_tasks import extract_holistic_images
 
@@ -77,16 +76,13 @@ def main() -> None:
         logger.info("%s/%s: %s", category, directory.name, detection.rates())
     total = sum(categories.values(), start=Detection(0, 0, 0, 0, 0, 0, 0))
     report = {
-        "date": date.today().isoformat(),
         "source": "Mendeley Data fbjjgzgv7f v1, Tunisian Sign Language Dataset",
         "extractor": f"MediaPipe {mp.__version__} Tasks HolisticLandmarker, image mode",
         "overall": {"images": total.images, **total.rates()},
         "categories": {name: {"images": d.images, **d.rates()} for name, d in categories.items()},
         "classes": classes,
     }
-    config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    path = config.REPORTS_DIR / f"mendeley_tsl_detection_{report['date']}.json"
-    path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    path = write_report("mendeley_tsl_detection", report)
     logger.info("overall: %s -> %s", report["overall"], path)
 
 

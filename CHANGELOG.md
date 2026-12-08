@@ -9,6 +9,44 @@ Entry types: `Added`, `Changed`, `Fixed`, `Removed`, `Docs`, `Decision`.
 
 Nothing yet.
 
+## Phase 1 — Core foundation (2026-12-08)
+
+### Added
+- 2026-12-08 — Lexicon format v1 (`tsl_core.contracts.lexicon`) and message protocol v1
+  (`tsl_core.contracts.protocol`) with a strict JSON reader (`contracts._json`): unknown keys rejected, validated
+  signs need a reviewer and media, template slots checked, JSON round trips; 32 tests.
+- 2026-12-08 — `KeypointExtractor` with `MediaPipeExtractor` and `build_sequence` (`tsl_core.keypoints.extractor`);
+  schema v1 storage `KeypointSequence`, `save_sequence`, `load_sequence`; `video_fps` and whole-frame reading; 6 tests
+  incl. a DJO LST clip to `.npz` and back. Measured: video-mode extraction depends on where it starts (up to 0.37
+  shoulder widths in the first second).
+- 2026-12-08 — Dataset adapters (`tsl_core.datasets`: `djo_lst`, `ministere_lst`, `segments`) and the command
+  `python -m tsl_core.datasets.segments`; 359 + 226 segments written as schema v1 files; 8 tests.
+- 2026-12-08 — `Lexicon` loader (`tsl_core.lexicon`): validated-only access, ids unique across catalogs, template
+  signs must exist, no citizen sign in a clerk reply; 6 tests. First-case draft catalogs
+  `assets/lexicon/common/catalog.json` and `assets/lexicon/disability-card/catalog.json` (17 phrases, 16 reply
+  patterns, 18 signs, all draft).
+- 2026-12-08 — Report helper (`tsl_core.evaluation.report`), `Recognizer` interface with the nearest-neighbour
+  baseline (`tsl_core.recognition.nearest_neighbour`) and the Phase 1 dry run (`tsl_core.evaluation.dry_run`); 5 tests.
+  DJO LST top-1 11.5%, top-3 15.4% on 78 same-signer queries; Ministry LST captions top-1 57.1%, top-3 89.3% on 28.
+
+### Changed
+- 2026-12-08 — Speech and Mendeley evaluations write through the report helper; adapters name their recognition
+  samples (`sample_label`).
+- 2026-12-08 — Dataset videos, crop and frame rate moved from `keypoints.reextract` into the dataset adapters;
+  `build_sequence` takes the MediaPipe version recorded with the landmarks.
+
+### Decision
+- 2026-12-08 — Lexicon v1 gains `direction`, `theme`, `source` and `lemma#sense` sign ids; contracts use
+  standard-library dataclasses instead of pydantic (D-023).
+
+### Docs
+- 2026-12-08 — Phase 1 close: phase result in the Phase 1 doc, Phase 2 opened (data today, what is built, baseline
+  to beat).
+- 2026-12-08 — ARCHITECTURE: schema v1 storage details, extractor signature and the start-up effect; DATA_PLAN: 1 s
+  of rest pose at each take's start and end.
+- 2026-12-08 — ARCHITECTURE: full lexicon v1 field table and rules, protocol envelope and payload rules; Phase 1
+  tools and tracking.
+
 ## Phase 0 — Resource evaluation and setup (2026-12-05 to 2026-12-08)
 
 ### Added

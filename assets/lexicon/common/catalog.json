@@ -1,0 +1,446 @@
+{
+  "lexicon_version": "1",
+  "case": "common",
+  "phrases": [
+    {
+      "id": "good-morning",
+      "text_msa": "صباح الخير",
+      "text_darija": "صباح الخير",
+      "gloss": "BONJOUR_LE_MATIN",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_001.npz"
+      ],
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:002"
+      }
+    },
+    {
+      "id": "good-evening",
+      "text_msa": "مساء الخير",
+      "text_darija": "مسا الخير",
+      "gloss": "BONSOIR",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_002.npz"
+      ],
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:003"
+      }
+    },
+    {
+      "id": "thank-you",
+      "text_msa": "شكرا / شكرا جزيلا",
+      "text_darija": "يعيشك / برشا يعيشك",
+      "gloss": "MERCI_MERCI_BEAUCOUP",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_004.npz"
+      ],
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:005"
+      }
+    },
+    {
+      "id": "goodbye",
+      "text_msa": "مع السلامة",
+      "text_darija": "بالسلامة",
+      "gloss": "AU_REVOIR",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_007.npz"
+      ],
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:007"
+      }
+    },
+    {
+      "id": "i-am-deaf",
+      "text_msa": "أنا أصمّ وأتواصل بلغة الإشارة",
+      "text_darija": "أنا أصمّ، نتواصل بلغة الإشارة",
+      "gloss": "JE_SUIS_SOURD_E_JE",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_020.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:021"
+      }
+    },
+    {
+      "id": "need-interpreter",
+      "text_msa": "أحتاج إلى مترجم لغة الإشارة",
+      "text_darija": "نحبّ مترجم لغة الإشارة",
+      "gloss": "J_AI_BESOIN_D_UN_INTERPRETE_EN_LANGUE_DES",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_021.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:022"
+      }
+    },
+    {
+      "id": "did-not-understand",
+      "text_msa": "لم أفهمك",
+      "text_darija": "ما فهمتكش",
+      "gloss": "JE_NE_VOUS_AI_PAS",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_022.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:023"
+      }
+    },
+    {
+      "id": "please-repeat",
+      "text_msa": "أعد من فضلك",
+      "text_darija": "عاود من فضلك",
+      "gloss": "REPETEZ_S_IL_VOUS_PLAIT",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_023.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:024"
+      }
+    },
+    {
+      "id": "write-it-down",
+      "text_msa": "اكتبها لي",
+      "text_darija": "اكتبهالي",
+      "gloss": "ECRIVEZ_LE_MOI",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_025.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:026"
+      }
+    },
+    {
+      "id": "cannot-read-write",
+      "text_msa": "لا أعرف القراءة والكتابة",
+      "text_darija": "ما نعرفش نقرا ونكتب",
+      "gloss": "JE_NE_SAIS_NI_LIRE",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_026.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:027"
+      }
+    },
+    {
+      "id": "understood",
+      "text_msa": "فهمت",
+      "text_darija": "فهمت",
+      "gloss": "J_AI_COMPRIS",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_027.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:028"
+      }
+    },
+    {
+      "id": "explain-more",
+      "text_msa": "اشرح لي أكثر",
+      "text_darija": "فسّرلي أكثر",
+      "gloss": "EXPLIQUEZ_MOI_DAVANTAGE",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_028.npz"
+      ],
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:029"
+      }
+    },
+    {
+      "id": "how-much",
+      "text_msa": "كم؟",
+      "text_darija": "قدّاش؟",
+      "gloss": "COMBIEN",
+      "language": "lst",
+      "references": [
+        "keypoints/djo-lst/schema-v1/v1_039.npz"
+      ],
+      "status": "draft",
+      "theme": "questions",
+      "source": {
+        "document": "djo-lst:038"
+      }
+    }
+  ],
+  "reply_patterns": [
+    {
+      "id": "greet-morning",
+      "examples": [
+        "صباح الخير"
+      ],
+      "gloss_template": [
+        "good-morning#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:002"
+      }
+    },
+    {
+      "id": "ask-service",
+      "examples": [
+        "على شنوّة جيت؟ شنوّة الخدمة اللي تحب عليها؟",
+        "ما هي الخدمة المطلوبة؟"
+      ],
+      "gloss_template": [
+        "which-service#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:010"
+      },
+      "facial_markers": [
+        "question_wh"
+      ]
+    },
+    {
+      "id": "please-wait",
+      "examples": [
+        "استنّى شويّة من فضلك",
+        "انتظر قليلا من فضلك"
+      ],
+      "gloss_template": [
+        "please-wait#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:014"
+      }
+    },
+    {
+      "id": "please-sit",
+      "examples": [
+        "تفضّل، اقعد",
+        "تفضّل بالجلوس"
+      ],
+      "gloss_template": [
+        "please-sit#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:008"
+      }
+    },
+    {
+      "id": "thank-citizen",
+      "examples": [
+        "يعيشك",
+        "شكرا"
+      ],
+      "gloss_template": [
+        "thank-you#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:005"
+      }
+    },
+    {
+      "id": "say-goodbye",
+      "examples": [
+        "بالسلامة",
+        "مع السلامة"
+      ],
+      "gloss_template": [
+        "goodbye#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "greetings",
+      "source": {
+        "document": "djo-lst:007"
+      }
+    },
+    {
+      "id": "clerk-did-not-understand",
+      "examples": [
+        "ما فهمتكش",
+        "لم أفهمك"
+      ],
+      "gloss_template": [
+        "did-not-understand#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:023"
+      }
+    },
+    {
+      "id": "ask-repeat",
+      "examples": [
+        "عاود من فضلك",
+        "أعد من فضلك"
+      ],
+      "gloss_template": [
+        "please-repeat#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:024"
+      }
+    },
+    {
+      "id": "look-at-screen",
+      "examples": [
+        "شوف الشاشة",
+        "انظر إلى الشاشة"
+      ],
+      "gloss_template": [
+        "look-at-screen#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:030"
+      }
+    },
+    {
+      "id": "clerk-understood",
+      "examples": [
+        "فهمت"
+      ],
+      "gloss_template": [
+        "understood#1"
+      ],
+      "level": 1,
+      "status": "draft",
+      "theme": "communication",
+      "source": {
+        "document": "djo-lst:028"
+      }
+    }
+  ],
+  "signs": [
+    {
+      "id": "good-morning#1",
+      "gloss": "BONJOUR_LE_MATIN",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "greetings"
+    },
+    {
+      "id": "which-service#1",
+      "gloss": "POUR_QUEL_SERVICE_VENEZ_VOUS",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "greetings"
+    },
+    {
+      "id": "please-wait#1",
+      "gloss": "PATIENTEZ_UN_INSTANT_S_IL",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "greetings"
+    },
+    {
+      "id": "please-sit#1",
+      "gloss": "JE_VOUS_EN_PRIE_ASSEYEZ",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "greetings"
+    },
+    {
+      "id": "thank-you#1",
+      "gloss": "MERCI_MERCI_BEAUCOUP",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "greetings"
+    },
+    {
+      "id": "goodbye#1",
+      "gloss": "AU_REVOIR",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "greetings"
+    },
+    {
+      "id": "did-not-understand#1",
+      "gloss": "JE_NE_VOUS_AI_PAS",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "communication"
+    },
+    {
+      "id": "please-repeat#1",
+      "gloss": "REPETEZ_S_IL_VOUS_PLAIT",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "communication"
+    },
+    {
+      "id": "look-at-screen#1",
+      "gloss": "REGARDEZ_L_ECRAN",
+      "language": "lst",
+      "status": "draft",
+      "direction": "clerk",
+      "theme": "communication"
+    },
+    {
+      "id": "understood#1",
+      "gloss": "J_AI_COMPRIS",
+      "language": "lst",
+      "status": "draft",
+      "direction": "both",
+      "theme": "communication"
+    }
+  ]
+}

@@ -41,22 +41,22 @@ The shared contracts (keypoint schema, lexicon format, protocol messages: data t
 (e.g. `speech.whisper.SpeechToText`). Shapes below are the intent; exact signatures are fixed in code when each
 module is built and kept in sync here.
 
-Built so far: `contracts.keypoint_schema` (schema v1), `keypoints.mediapipe_tasks` (`extract_holistic` for video,
-`extract_holistic_images` for still images; raw Tasks landmarks, not yet wrapped as `KeypointExtractor`),
-`keypoints.video` and `keypoints.image` (readers), `keypoints.reextract` (dataset re-extraction), `speech.whisper`
+Built so far: `contracts.keypoint_schema` (schema v1), `contracts.lexicon` and `contracts.protocol` (v1, D-023), `keypoints.extractor` (`KeypointExtractor`, `MediaPipeExtractor`,
+`build_sequence`), `keypoints.mediapipe_tasks` (`extract_holistic` for video, `extract_holistic_images` for stills),
+`keypoints.video` and `keypoints.image` (readers), `keypoints.reextract` (dataset re-extraction), `datasets` (DJO LST and Ministry LST adapters, segment cutting), `lexicon` (loader), `recognition.nearest_neighbour` (baseline), `evaluation.report`, `evaluation.dry_run`, `speech.whisper`
 (`SpeechToText`, `WhisperSpeechToText`), `evaluation.text_metrics`, `evaluation.speech_djo_lst` and
 `evaluation.mendeley_tsl`.
 
 | Module | Interface | Input → output | First implementation | Later |
 | --- | --- | --- | --- | --- |
-| `keypoints` | `KeypointExtractor` | video / frames → `KeypointSequence` (schema v1) | MediaPipe (PC) | Same models on Android |
-| `recognition` | `Recognizer.predict` | `KeypointSequence` → ranked `Candidate[]` (phrase id, score) | DTW / nearest-neighbour matcher (D-005) | Small Transformer; TFLite / ONNX on device |
+| `keypoints` | `KeypointExtractor.extract` | video (+ source, signer id, crop, frame range) → `KeypointSequence` (schema v1) | MediaPipe (PC) | Same models on Android |
+| `recognition` | `Recognizer.predict(sequence, top)` | `KeypointSequence` → ranked `Ranked[]` (label, distance); the core turns them into protocol candidates | Phase 1 baseline: `NearestNeighbour` (32 frames, arms and hands, no time warping); Phase 2: DTW matcher (D-005) | Small Transformer; TFLite / ONNX on device |
 | `speech` | `SpeechToText.transcribe` | audio file (16 kHz mono) → `Transcript(text, seconds)` | whisper-small-tunisian-derja (faster-whisper, int8, CPU) | On-device option |
 | `matching` | `ReplyMatcher.match` | text → `ReplyIntent(pattern_id, slots)` or `Unsupported` | LLM constrained to the validated pattern list | Local embedding classifier for offline use |
 | `sequencing` | `SignSequencer.build` | `ReplyIntent` → `SignSequence` (tokens, facial markers, coverage level) | Level 1 → 2 → 3 → text fallback (D-009) | — |
 | `rendering` | `ClipAssembler`, `AvatarComposer` | `SignSequence` → joined video / avatar animation | Human clips with crossfade; glTF motion clips blended | — |
 | `motion` | `MotionPipeline` | capture video → cleaned motion + quality score | SMPLer-X + MediaPipe face, automatic cleanup (D-011) | Glove capture for failing signs |
-| `lexicon` | `Lexicon` | ids → validated texts, glosses, assets | JSON catalog per case | — |
+| `lexicon` | `Lexicon.load(cases)`; `phrases()`, `reply_patterns()`, `sign(id)` return validated entries only; `catalogs` keeps drafts for review | ids → validated texts, glosses, assets | JSON catalog per case (`assets/lexicon/<case>/catalog.json`) | — |
 | `evaluation` | runners | test split → report file | Per-module and end-to-end reports | — |
 | `server` | HTTP + WebSocket | protocol v1 | FastAPI | Same server for Android |
 
@@ -82,9 +82,16 @@ Built so far: `contracts.keypoint_schema` (schema v1), `keypoints.mediapipe_task
   width) so the aspect ratio is correct; then origin at the shoulder midpoint (pose 11 and 12), divided by the 2D
   shoulder width; `z` kept but optional for models.
 - Missing detections: a boolean mask per point and frame, never zero-filled silently.
-- Storage: `.npz` with `points float32[T,131,3]`, `mask bool[T,131]`, `t float32[T]` (seconds) and a metadata JSON
-  (`schema_version`, `source`, `signer_id`, `fps`, `mediapipe_version`, `mediapipe_api`). Fixed-length resampling
+- Storage: `.npz` with `points float32[T,131,3]`, `mask bool[T,131]`, `t float32[T]` (seconds) and `metadata`, a JSON
+  string (`schema_version`, `source`, `signer_id`, `fps`, `mediapipe_version`, `mediapipe_api`); written and read by
+  `save_sequence` / `load_sequence`, which reject another schema version or mismatched shapes. `t` counts from the
+  sequence's first frame; `source` names the dataset and frame range (`djo-lst:DJO_1[300:330]`). Fixed-length resampling
   (e.g. 48 frames) is a recognizer input step, not part of the stored schema.
+- **Start-up effect (measured 2026-12-08):** video mode carries tracking and smoothing state between frames, so a
+  clip processed on its own differs from the same frames cut from a whole-video run (decoding is identical): on
+  DJO LST, pose median 0.12–0.37 shoulder widths and hands up to 1.9 in the first second, 0.03–0.06 after about 6 s,
+  never exactly 0. References and queries compared with each other must come from the same kind of run; recordings
+  start with about 1 s of rest pose so the start-up falls outside the sign.
 - Extractor: MediaPipe **Tasks** Holistic landmarker on PC (MediaPipe 1.3.0, model `holistic_landmarker.task`) and on
   Android (D-019). The DJO LST dataset's own landmarks (legacy API 0.10.21) failed the parity test against Tasks, so
   both Tunisian datasets were re-extracted with Tasks into `data/keypoints/<dataset>/tasks-1.3.0/` (`djo-lst`,
@@ -93,7 +100,11 @@ Built so far: `contracts.keypoint_schema` (schema v1), `keypoints.mediapipe_task
 - Re-extraction output today (raw, before schema v1): one `holistic_<video>.npz` per full source video with `pose`,
   `face`, `left_hand`, `right_hand` (NaN where not detected), `frame_index`, `crop`, `fps`, `mediapipe_version`,
   `model_sha256`, plus `extraction.json` with detection rates. Per-segment schema v1 files in the storage format above
-  are written by the dataset adapters (Phase 1).
+  are written by the dataset adapters: `data/keypoints/<dataset>/schema-v1/<uid>.npz` plus `index.json` (segment,
+  frame range, the dataset's unvalidated labels, detection rates). Segments are cut from the whole-video runs, never
+  extracted as separate clips (start-up effect). Signer ids: `djo-s01`, `min-s01`.
+- Adapters live in `tsl_core.datasets`, one module per dataset with its source videos, crop, frame rate, signer id
+  and annotation columns; no dataset detail outside it.
 - Dataset adapters (KArSL, Isharah, Kaggle ISLR) convert their own keypoints into this schema; points a dataset
   lacks stay masked.
 
@@ -103,21 +114,37 @@ One folder per case: `assets/lexicon/<case>/` holds the JSON catalog (text only,
 `data/lexicon/<case>/`. Shared entries (greetings, communication repair, numbers, dates) live once in
 `assets/lexicon/common/` and are referenced by id, never copied into a case. First case: `disability-card` (D-017).
 
-| Entry | Key fields |
+Catalog file: `{"lexicon_version": "1", "case": <slug>, "phrases": [...], "reply_patterns": [...], "signs": [...]}`.
+Fixed in code in `tsl_core.contracts.lexicon` (D-023). Optional fields are in brackets.
+
+| Entry | Fields |
 | --- | --- |
-| Phrase (signer request) | `id`, `text_msa`, `text_darija`, `gloss`, `language` (`lst` or `arsl-sa`), `references` (keypoint files), `status` |
-| Reply pattern (clerk) | `id`, `examples` (typical clerk sentences), `slots`, `gloss_template`, `facial_markers`, `level`, `status` |
-| Sign | `id`, `gloss`, `language`, `clip`, `motion`, `neutral_start_end`, `validated_by`, `status` |
+| Phrase (signer request) | `id` (slug), `text_msa`, [`text_darija`], `gloss`, `language` (`lst` or `arsl-sa`), [`references`] (schema v1 keypoint files), `status`, [`theme`], [`source`] |
+| Reply pattern (clerk) | `id` (slug), `examples` (typical clerk sentences, ≥ 1), [`slots`] (`name`, `kind`: number, day, time, date, document, place), `gloss_template` (sign ids and `{slot}` placeholders, in signing order), [`facial_markers`], `level` (1–3), `status`, [`theme`], [`source`] |
+| Sign | `id` (`lemma#sense`), `gloss`, `language`, [`clip`], [`motion`], [`neutral_start_end`] (default false), [`validated_by`] (pseudonymous reviewer ids), `status`, `direction` (`citizen`, `clerk`, `both`), [`theme`] |
 
-`status` is `draft`, `validated` or `rejected`; only `validated` entries can be emitted.
-
-**Open before v1 is fixed in code (Phase 1)**, proposed by the analyses, not yet decided:
-- `direction` (citizen, agent, both) and `theme`, as in the DJO LST vocabulary (`ASSETS_ANALYSIS.md` section 6);
-- `source` for the wording of a reply: the official ministry sheet and section it comes from
-  (`SOURCE_SOCIAL_GOV.md` section 2), so a reviewer can check it;
-- sense-level ids (`lemma#sense`) so homographs cannot collide (`REFERENCE_ISHARAT.md`, idea 1).
+- `status` is `draft`, `validated` or `rejected`; only `validated` entries can be emitted. A `validated` sign must
+  name a reviewer and have a clip or a motion.
+- `id`: lowercase ASCII slug (`want-disability-card`); signs add a sense number (`card#1`, `card#2`) so homographs
+  never share an id (`REFERENCE_ISHARAT.md`, idea 1). Ids are unique within a catalog.
+- `direction` (signs): whose messages may use the sign, from the DJO LST speaker; a citizen's clip is not shown as a
+  clerk reply. `theme`: free label such as `disability_card` or `greetings` (`ASSETS_ANALYSIS.md` section 6).
+- `source` (phrases, reply patterns): `{"document", ["section"]}`, where the wording comes from, e.g. an official
+  ministry sheet and section (`SOURCE_SOCIAL_GOV.md` section 2) or `djo-lst:<vocab_id>`, so a reviewer can check it.
+- `slots` must match the template's placeholders exactly. Unknown keys are errors (they are usually typos).
+- One catalog is checked alone; the lexicon loader checks them together: ids unique across catalogs, every template
+  sign exists, no `citizen` sign in a clerk reply. A reply pattern is emitted only when it and every sign in its
+  template are `validated`.
+- First case catalogs (all `draft`): `common` (13 phrases, 10 reply patterns, 10 signs: greetings, communication
+  repair) and `disability-card` (4 phrases, 6 reply patterns, 8 signs), from DJO LST scenarios 1, 2, 3, 3b, 4, 5.
 
 ### Message protocol v1 (WebSocket `/ws/session/{session_id}?role=signer|clerk`)
+
+Envelope: `{"protocol_version": "1", "type": <type>, "payload": {...}}`; in code in `tsl_core.contracts.protocol`
+(D-023). Rules: `keypoints.chunk` sends `t[T]`, `points[T][131][3]` and `mask[T][131]`, masked points as 0 with the
+mask deciding (JSON has no NaN); `reply.audio` is `audio_b64` (16 kHz mono 16-bit PCM WAV) with `sample_rate: 16000`;
+`reply.status` carries either a `pattern_id` or `unsupported: true`; every `reply.signs` token has a motion or a clip;
+candidate scores are in [0, 1].
 
 | Direction | Type | Payload |
 | --- | --- | --- |
@@ -162,6 +189,7 @@ TunisianSignAssistant/
     src/tsl_core/
       config.py
       contracts/             keypoint schema, lexicon format, protocol messages
+      datasets/              one adapter per dataset (sources, annotations, segment cutting)
       keypoints/  recognition/  speech/  matching/  sequencing/
       rendering/  motion/  lexicon/  evaluation/  server/
     tests/

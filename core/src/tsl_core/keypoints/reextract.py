@@ -13,13 +13,14 @@ import json
 import logging
 import time
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
 from pathlib import Path
 
 import mediapipe as mp
 import numpy as np
 
 from tsl_core import config
+from tsl_core.contracts.keypoint_schema import RawLandmarks
+from tsl_core.datasets import DATASETS, SourceSet
 from tsl_core.keypoints.mediapipe_tasks import extract_holistic
 from tsl_core.keypoints.video import frame_count, read_frames
 
@@ -28,35 +29,22 @@ logger = logging.getLogger(__name__)
 PROGRESS_EVERY = 3000
 
 
-@dataclass(frozen=True)
-class SourceSet:
-    root: Path  # holds source/<video>.mp4
-    videos: tuple[str, ...]
-    crop: tuple[int, int, int, int]  # useful area of the masters, same as the dataset's own extraction
-    fps: float
-
-
-SOURCES = {
-    "djo-lst": SourceSet(config.DJO_LST_DIR, ("DJO_1", "DJO_2", "DJO_3"), (190, 0, 854, 576), 30.0),
-    "ministere-lst": SourceSet(
-        config.MINISTERE_LST_DIR,
-        (
-            "m1_ida3_3a2ili",
-            "m2_tabanni_tifl",  # same footage as m1, kept because the dataset's segments refer to it
-            "m3_ba3th_mawared_rizq",
-            "m4_takaffol_osar_hadhina",
-            "m5_alat_tanaqqol",
-            "m6_tajdid_bitaqa",
-            "m7_isnad_bitaqa",
-        ),
-        (360, 0, 1200, 1080),
-        25.0,
-    ),
-}
-
-
 def output_dir(name: str) -> Path:
     return config.KEYPOINTS_DIR / name / f"tasks-{mp.__version__}"
+
+
+def load_raw_video(name: str, video: str) -> tuple[RawLandmarks, str]:
+    """Stored raw landmarks of one whole video and the MediaPipe version that produced them."""
+    source = DATASETS[name]
+    with np.load(output_dir(name) / f"holistic_{video}.npz", allow_pickle=False) as data:
+        raw = RawLandmarks(
+            pose=data["pose"],
+            face=data["face"],
+            left_hand=data["left_hand"],
+            right_hand=data["right_hand"],
+            image_size=(source.crop[2], source.crop[3]),
+        )
+        return raw, str(data["mediapipe_version"])
 
 
 def with_progress(frames: Iterable[np.ndarray], label: str, total: int) -> Iterator[np.ndarray]:
@@ -67,7 +55,7 @@ def with_progress(frames: Iterable[np.ndarray], label: str, total: int) -> Itera
 
 
 def reextract_video(source: SourceSet, video: str, out: Path, model_sha256: str) -> dict[str, object]:
-    path = source.root / "source" / f"{video}.mp4"
+    path = source.video_path(video)
     total = frame_count(path)
     started = time.perf_counter()
     frames_rgb = with_progress(read_frames(path, source.crop), video, total)
@@ -97,9 +85,9 @@ def reextract_video(source: SourceSet, video: str, out: Path, model_sha256: str)
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("dataset", choices=sorted(SOURCES))
+    parser.add_argument("dataset", choices=sorted(DATASETS))
     name = parser.parse_args().dataset
-    source, out = SOURCES[name], output_dir(name)
+    source, out = DATASETS[name], output_dir(name)
     out.mkdir(parents=True, exist_ok=True)
     model_sha256 = hashlib.sha256(config.HOLISTIC_TASK_MODEL.read_bytes()).hexdigest()
     summary = {

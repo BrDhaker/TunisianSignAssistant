@@ -15,11 +15,22 @@ def frame_count(path: Path) -> int:
         capture.release()
 
 
+def video_fps(path: Path) -> float:
+    capture = cv2.VideoCapture(str(path))
+    try:
+        fps = capture.get(cv2.CAP_PROP_FPS)
+    finally:
+        capture.release()
+    if fps <= 0:
+        raise RuntimeError(f"{path.name}: no frame rate in the container")
+    return float(fps)
+
+
 def read_frames(
-    path: Path, crop: tuple[int, int, int, int], start: int = 0, end: int | None = None
+    path: Path, crop: tuple[int, int, int, int] | None = None, start: int = 0, end: int | None = None
 ) -> Iterator[np.ndarray]:
-    """RGB frames [start, end) of a video, cropped to (x0, y0, width, height); end=None reads to the last frame."""
-    x0, y0, width, height = crop
+    """RGB frames [start, end) of a video, cropped to (x0, y0, width, height) or whole when crop is None;
+    end=None reads to the last frame."""
     capture = cv2.VideoCapture(str(path))
     if start:
         capture.set(cv2.CAP_PROP_POS_FRAMES, start)
@@ -31,7 +42,10 @@ def read_frames(
                 if end is None:
                     return
                 raise RuntimeError(f"{path.name}: cannot read frame {index} (range {start}-{end})")
-            yield cv2.cvtColor(frame[y0 : y0 + height, x0 : x0 + width], cv2.COLOR_BGR2RGB)
+            if crop is not None:
+                x0, y0, width, height = crop
+                frame = frame[y0 : y0 + height, x0 : x0 + width]
+            yield cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             index += 1
     finally:
         capture.release()

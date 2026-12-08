@@ -9,7 +9,8 @@ Start every session by reading this file, `CHANGELOG.md` (latest entries) and th
 
 ## Current status
 
-- Current phase: **Phase 1 — Core foundation** → [docs/phases/phase-1-core-foundation.md](docs/phases/phase-1-core-foundation.md)
+- Current phase: **Phase 2 — Sign recognition** → [docs/phases/phase-2-sign-recognition.md](docs/phases/phase-2-sign-recognition.md)
+- Phase 1 — Core foundation: **Done** 2026-12-08
 - Phase 0 — Resource evaluation and setup: **Done** 2026-12-08 (speech criterion waived, moved to Phase 3, D-022)
 - Phase list and status: [docs/phases/README.md](docs/phases/README.md)
 
@@ -90,6 +91,8 @@ Run from `core/` in PowerShell, with Python 3.11 and one environment `.venv` (Me
 | Lint | `.venv\Scripts\ruff check .` |
 | Full test suite | `.venv\Scripts\python -m pytest` |
 | Re-extract a dataset's landmarks with Tasks | `.venv\Scripts\python -m tsl_core.keypoints.reextract djo-lst` (~32 min) or `ministere-lst` |
+| Dry run (leave-one-out nearest neighbour) | `.venv\Scripts\python -m tsl_core.evaluation.dry_run djo-lst` or `ministere-lst` (seconds) |
+| Cut a dataset's segments into schema v1 files | `.venv\Scripts\python -m tsl_core.datasets.segments djo-lst` or `ministere-lst` (seconds; needs the re-extraction) |
 | Speech error rate on the DJO LST announcements | `.venv\Scripts\python -m tsl_core.evaluation.speech_djo_lst` (~2 min; needs a few GB of free memory) |
 
 ## Domain rules

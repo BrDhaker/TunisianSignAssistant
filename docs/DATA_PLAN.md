@@ -27,6 +27,9 @@ recognition training, human signer display clips and avatar motion.
 
 Scenario coverage is in `ASSETS_ANALYSIS.md` section 7. In order of value:
 
+Validation is recorded in the lexicon catalogs (`assets/lexicon/common/` and `assets/lexicon/disability-card/`): a
+reviewer's pseudonymous id goes in `validated_by` and the entry's `status` becomes `validated`.
+
 1. **Review session 1: validate 14 to-check entries** that complete 8 scenarios: 154, 150, 117, 119, 122, 124,
    159, 195, 144, 211, 212, 231, 118, 158. Use the dataset's `index.html` review tool. For the first case (D-017),
    also 256 or 255 (lost or expired card, scenario 5); first-case entries go first.
@@ -64,6 +67,8 @@ From `SOURCE_SOCIAL_GOV.md` and `ASSETS_ANALYSIS_MINISTERE.md`:
 ## Recording rules
 
 - Ordinary Android phones, normal rooms, front camera, upper body in frame.
+- Each take starts and ends with about 1 s of rest pose: the landmark tracker needs it to settle (`ARCHITECTURE.md`,
+  start-up effect).
 - Every item validated by an interpreter and a Deaf reviewer before entering the lexicon.
 - Written consent per signer covering training, display and storage (Tunisian Organic Law 2004-63, INPDP).
 - Pseudonymized signer IDs; videos stay in private local storage under `data/`.
